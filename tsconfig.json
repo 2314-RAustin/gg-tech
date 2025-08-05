@@ -21,7 +21,9 @@
       "@core/*": ["src/core/*"],
       "@core": ["src/core"],
       "common/*": ["src/common/*"],
-      "common": ["src/common"]
+      "common": ["src/common"],
+      "@catalog/*": ["src/bounded-contexts/catalog/*"],
+      "@catalog": ["src/bounded-contexts/catalog"],
     }
   }
 }
