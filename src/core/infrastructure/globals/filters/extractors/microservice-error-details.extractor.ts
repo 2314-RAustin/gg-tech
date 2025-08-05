@@ -13,7 +13,9 @@ import {
  * This extractor follows SOLID principles by having a single responsibility
  * for processing and structuring error information from RPC exceptions.
  */
-export class MicroserviceErrorDetailsExtractor implements IErrorDetailsExtractor {
+export class MicroserviceErrorDetailsExtractor
+  implements IErrorDetailsExtractor
+{
   /**
    * Extracts structured error details from an RPC exception
    *
@@ -52,7 +54,10 @@ export class MicroserviceErrorDetailsExtractor implements IErrorDetailsExtractor
   /**
    * Extracts the error message with optional sanitization
    */
-  private extractMessage(error: unknown, config: IGlobalMicroserviceFilterConfig): string {
+  private extractMessage(
+    error: unknown,
+    config: IGlobalMicroserviceFilterConfig,
+  ): string {
     let message = 'Internal Server Error';
 
     try {
@@ -89,7 +94,10 @@ export class MicroserviceErrorDetailsExtractor implements IErrorDetailsExtractor
         }
 
         // Try to get constructor name
-        if (errorObj.constructor && typeof errorObj.constructor.name === 'string') {
+        if (
+          errorObj.constructor &&
+          typeof errorObj.constructor.name === 'string'
+        ) {
           return errorObj.constructor.name;
         }
       }
@@ -144,8 +152,13 @@ export class MicroserviceErrorDetailsExtractor implements IErrorDetailsExtractor
         }
       }
 
-      if (stack && config.maxStackTraceLength && stack.length > config.maxStackTraceLength) {
-        stack = stack.substring(0, config.maxStackTraceLength) + '... (truncated)';
+      if (
+        stack &&
+        config.maxStackTraceLength &&
+        stack.length > config.maxStackTraceLength
+      ) {
+        stack =
+          stack.substring(0, config.maxStackTraceLength) + '... (truncated)';
       }
 
       return stack;
@@ -180,13 +193,24 @@ export class MicroserviceErrorDetailsExtractor implements IErrorDetailsExtractor
       }
 
       // Add error details if detailed logging is enabled
-      if (config.enableDetailedLogging && typeof error === 'object' && error !== null) {
+      if (
+        config.enableDetailedLogging &&
+        typeof error === 'object' &&
+        error !== null
+      ) {
         const errorObj = error as Record<string, unknown>;
         const additionalFields: Record<string, unknown> = {};
 
         // Extract all non-standard error fields
-        const standardFields = ['message', 'name', 'status', 'statusCode', 'code', 'stack'];
-        Object.keys(errorObj).forEach(key => {
+        const standardFields = [
+          'message',
+          'name',
+          'status',
+          'statusCode',
+          'code',
+          'stack',
+        ];
+        Object.keys(errorObj).forEach((key) => {
           if (!standardFields.includes(key)) {
             additionalFields[key] = errorObj[key];
           }
