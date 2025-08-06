@@ -8,7 +8,7 @@ export class Movie {
   public readonly schema: MovieModelSchema;
 
   constructor(schema: MovieModelSchema) {
-    if (!schema || typeof schema !== 'object' || !('id' in schema)) {
+    if (!schema || typeof schema !== 'object') {
       throw new Error('Invalid MovieModelSchema');
     }
 
