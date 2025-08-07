@@ -1,20 +1,18 @@
+import { ValidationPipe, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+
 import { AppModule } from '@core/infrastructure/app.module';
+import { HttpGlobalFilter } from '@core/infrastructure/globals/filters/http-global.filter';
 import {
   TimeoutGlobalInterceptor,
   TransformGlobalInterceptor,
 } from '@core/infrastructure/globals/interceptors';
-import { ValidationGlobalPipe } from './globals/pipes';
-import { ValidationPipe } from '@nestjs/common';
-import { HttpGlobalFilter } from './globals/filters';
+import { ValidationGlobalPipe } from '@core/infrastructure/globals/pipes/validation-global.pipe';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
-  app.useGlobalInterceptors(
-    new TimeoutGlobalInterceptor(),
-    new TransformGlobalInterceptor(),
-  );
+  app.useGlobalInterceptors(new TimeoutGlobalInterceptor(), new TransformGlobalInterceptor());
 
   app.useGlobalPipes(
     new ValidationGlobalPipe(),
@@ -26,4 +24,7 @@ async function bootstrap() {
   await app.listen(process.env.PORT ?? 3000);
 }
 
-void bootstrap();
+bootstrap().catch((error) => {
+  Logger.error('Error starting application:', error);
+  process.exit(1);
+});
