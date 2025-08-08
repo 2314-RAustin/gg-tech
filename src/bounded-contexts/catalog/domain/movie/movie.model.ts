@@ -1,13 +1,10 @@
-import {
-  MovieModelSchema,
-  MoviePrimitivesSchema,
-} from '@catalog/domain/movie/schemas/movie-primitives.schema';
+import { IMovieModelSchema, ICreateMovieSchema } from '@catalog/domain/movie/schemas/movie.schema';
 import { Title, Slug, ImageURL, DirectorName, Score } from '@catalog/domain/movie/vos';
 
 export class Movie {
-  public readonly schema: MovieModelSchema;
+  public readonly schema: IMovieModelSchema;
 
-  constructor(schema: MovieModelSchema) {
+  constructor(schema: IMovieModelSchema) {
     if (!schema || typeof schema !== 'object') {
       throw new Error('Invalid MovieModelSchema');
     }
@@ -16,7 +13,7 @@ export class Movie {
   }
 
   // Getters
-  get id(): string {
+  get id(): string | undefined {
     return this.schema.id;
   }
 
@@ -41,9 +38,8 @@ export class Movie {
   }
 
   // Methods
-  static create(movie: MoviePrimitivesSchema): Movie {
-    const movieSchema: MovieModelSchema = {
-      id: movie.id,
+  static create(movie: ICreateMovieSchema): Movie {
+    return new Movie({
       title: new Title(movie.title),
       slug: new Slug(movie.slug),
       imageURL: new ImageURL(movie.imageURL),
@@ -51,8 +47,6 @@ export class Movie {
       score: new Score(movie.score),
       createdAt: new Date(),
       updatedAt: new Date(),
-    };
-
-    return new Movie(movieSchema);
+    });
   }
 }
