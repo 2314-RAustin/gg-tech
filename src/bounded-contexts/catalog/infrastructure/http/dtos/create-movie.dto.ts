@@ -1,4 +1,3 @@
-
 import { IsString, IsNotEmpty, IsUrl, IsNumber, Min, Max } from 'class-validator';
 
 export class CreateMovieDto {
