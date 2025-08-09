@@ -1,3 +1,3 @@
-import { NumberValueObject } from '@common/domain/value-object/types/number-value-object';
+import { NumberValueObject } from '@common/domain/value-object/primitives/number-value-object';
 
 export default class Id extends NumberValueObject {}

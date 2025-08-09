@@ -3,7 +3,7 @@ import InvalidOperationDomainException from '@common/domain/exceptions/invalid-o
 export interface IAddressSchema {
   street: string;
   extNumber: string;
-  intNumber?: string | null;
+  intNumber?: string;
   neighborhood: string;
   zipCode: string;
   city: string;
@@ -19,7 +19,7 @@ export class Address {
 
     this._entityRoot.street = address.street;
     this._entityRoot.extNumber = address.extNumber;
-    this._entityRoot.intNumber = address.intNumber || null;
+    this._entityRoot.intNumber = address.intNumber;
     this._entityRoot.neighborhood = address.neighborhood;
     this._entityRoot.zipCode = address.zipCode;
     this._entityRoot.city = address.city;
@@ -37,7 +37,7 @@ export class Address {
     return this._entityRoot.extNumber;
   }
 
-  get intNumber(): string | null {
+  get intNumber(): string | undefined {
     return this._entityRoot.intNumber;
   }
 
@@ -65,7 +65,7 @@ export class Address {
     return new Address({
       street: address._entityRoot.street,
       extNumber: address._entityRoot.extNumber,
-      intNumber: address._entityRoot.intNumber || null,
+      intNumber: address._entityRoot.intNumber,
       neighborhood: address._entityRoot.neighborhood,
       zipCode: address._entityRoot.zipCode,
       city: address._entityRoot.city,

@@ -1,3 +1,3 @@
-import { DateValueObject } from '@common/domain/value-object/types/date-value-object';
+import { DateValueObject } from '@common/domain/value-object/primitives/date-value-object';
 
 export default class UpdatedAt extends DateValueObject {}

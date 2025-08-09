@@ -1,17 +1,18 @@
 import DomainNotAllowedDomainException from '@common/domain/exceptions/domain-not-allowed.exception';
-import { StringValueObject } from '@common/domain/value-object/types/string-value-object';
+import { StringValueObject } from '@common/domain/value-object/primitives/string-value-object';
 
 export default class Email extends StringValueObject {
   constructor(value: string) {
     super(value);
+    this.assureIsValid();
   }
 
   public static create(value: string): Email {
     return new Email(value);
   }
 
-  public assureIsValid(): void {
-    if (!Email.isValid(this._value)) {
+  private assureIsValid(): void {
+    if (typeof this._value !== 'string' || !Email.isValid(this._value as string)) {
       throw new DomainNotAllowedDomainException(`The email ${this._value} is not valid`);
     }
   }
