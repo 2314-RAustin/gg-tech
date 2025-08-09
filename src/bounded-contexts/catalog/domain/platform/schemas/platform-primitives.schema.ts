@@ -1,4 +1,10 @@
-import { Title, IconURL } from '@catalog/domain/platform/vos';
+import {
+  Title,
+  IconURL,
+  Country,
+  LaunchDate,
+  PlatformDescription,
+} from '@catalog/domain/platform/vos';
 
 export interface IPlatformPrimitivesSchema {
   id: string;
@@ -7,9 +13,20 @@ export interface IPlatformPrimitivesSchema {
 }
 
 export interface IPlatformModelSchema {
-  id: string;
+  id?: string;
   title: Title;
   iconURL: IconURL;
+  countryOfOrigin?: Country;
+  launchDate?: LaunchDate;
+  description?: PlatformDescription;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface ICreatePlatformSchema {
+  title: string;
+  iconURL: string;
+  countryOfOrigin?: string;
+  launchDate?: Date | string;
+  description?: string;
 }
