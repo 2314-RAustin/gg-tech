@@ -1,9 +1,7 @@
-import { CreateMovieHandler } from '@catalog/application/commands/handlers/create-movie.handler';
-import { MovieService } from '@catalog/application/movie.service';
-import { PlatformService } from '@catalog/application/platform.service';
+import { CreateMovieHandler } from '@catalog/application/use-cases/command/movie/create-movie.use-case';
 import { MOVIE_REPOSITORY } from '@catalog/domain/constants/injection-tokens';
 import { MovieController } from '@catalog/infrastructure/http/controllers/movie-controllers/movie.controller';
-import { PlatformController } from '@catalog/infrastructure/http/controllers/platform-controllers/platform.controller';
+import { PlatformController } from '@catalog/infrastructure/http/controllers/platform/create/create-platform.controller';
 import { InMemoryMovieRepository } from '@catalog/infrastructure/repositories/in-memory-movie.repository';
 import { InMemoryPlatformRepository } from '@catalog/infrastructure/repositories/in-memory-platform.repository';
 import { Module } from '@nestjs/common';
@@ -16,8 +14,6 @@ export const QueryHandlers = [];
   imports: [CqrsModule],
   controllers: [MovieController, PlatformController],
   providers: [
-    MovieService,
-    PlatformService,
     {
       provide: MOVIE_REPOSITORY,
       useClass: InMemoryMovieRepository,
