@@ -1,4 +1,7 @@
-import { IPlatformModelSchema } from '@catalog/domain/platform/schemas/platform-primitives.schema';
+import {
+  IPlatformModelSchema,
+  IPlatformPrimitivesSchema,
+} from '@catalog/domain/platform/schemas/platform-primitives.schema';
 import { Title, IconURL } from '@catalog/domain/platform/vos';
 import { AggregateRoot } from '@nestjs/cqrs';
 
@@ -15,7 +18,7 @@ export class Platform extends AggregateRoot {
   }
 
   // Getters
-  get id(): string | undefined {
+  get id(): string {
     return this.schema.id;
   }
 
@@ -33,5 +36,15 @@ export class Platform extends AggregateRoot {
 
   get updatedAt(): Date {
     return this.schema.updatedAt;
+  }
+
+  get toPrimitives(): IPlatformPrimitivesSchema {
+    return {
+      id: this.id,
+      title: this.title.value,
+      iconURL: this.iconURL.value,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt,
+    };
   }
 }
