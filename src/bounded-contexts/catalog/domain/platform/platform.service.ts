@@ -11,6 +11,7 @@ import {
 export class PlatformService {
   public create(createPlatformDto: ICreatePlatformSchema): Promise<Platform> {
     const platform = new Platform({
+      id: createPlatformDto.id,
       title: new Title(createPlatformDto.title),
       iconURL: new IconURL(createPlatformDto.iconURL),
       countryOfOrigin: createPlatformDto.countryOfOrigin

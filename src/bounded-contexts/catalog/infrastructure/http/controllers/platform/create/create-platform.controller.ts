@@ -10,8 +10,12 @@ export class PlatformController {
 
   @Post()
   create(@Body() createPlatformDto: CreatePlatformInDto): Promise<Platform> {
+    // Generate a UUID for the new platform
+    const uuid = '';
+
     return this.commandBus.execute<CreatePlatformCommand, Platform>(
       new CreatePlatformCommand({
+        id: uuid,
         title: createPlatformDto.title,
         url: createPlatformDto.url,
         countryOfOrigin: createPlatformDto.countryOfOrigin,
