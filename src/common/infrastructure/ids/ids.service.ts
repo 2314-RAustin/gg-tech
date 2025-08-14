@@ -6,11 +6,11 @@ import type {
   INanoIdOptions,
   ISnowflakeOptions,
   IUuidFiveOptions,
-} from '@shared/infrastructure/ids/configs/ids.config';
+} from '@common/infrastructure/ids/configs/ids.config';
 import {
   ID_FACTORY,
   type IIdFactory,
-} from '@shared/infrastructure/ids/contracts/id-factory.contract';
+} from '@common/infrastructure/ids/contracts/id-factory.contract';
 
 @Injectable()
 export class IdsService {

@@ -1,9 +1,9 @@
 import { Module, Provider } from '@nestjs/common';
 
-import { DEFAULT_IDS_CONFIG, IIdsConfig } from '@shared/infrastructure/ids/configs/ids.config';
-import { ID_FACTORY } from '@shared/infrastructure/ids/contracts/id-factory.contract';
-import { IdFactory } from '@shared/infrastructure/ids/factory/id.factory';
-import { IdsService } from '@shared/infrastructure/ids/ids.service';
+import { DEFAULT_IDS_CONFIG, IIdsConfig } from '@common/infrastructure/ids/configs/ids.config';
+import { ID_FACTORY } from '@common/infrastructure/ids/contracts/id-factory.contract';
+import { IdFactory } from '@common/infrastructure/ids/factory/id.factory';
+import { IdsService } from '@common/infrastructure/ids/ids.service';
 
 export const IDS_CONFIG = Symbol('IDS_CONFIG');
 

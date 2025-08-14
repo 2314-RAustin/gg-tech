@@ -1,20 +1,20 @@
-import type { IIdsConfig } from '@shared/infrastructure/ids/configs/ids.config';
+import type { IIdsConfig } from '@common/infrastructure/ids/configs/ids.config';
 import type {
   IIdFactory,
   IIdGenerator,
   IdKindType,
-} from '@shared/infrastructure/ids/contracts/id-factory.contract';
+} from '@common/infrastructure/ids/contracts/id-factory.contract';
 import {
   Base58IdGenerator,
   Base62IdGenerator,
-} from '@shared/infrastructure/ids/generators/basex.generator';
-import { HashIdGenerator } from '@shared/infrastructure/ids/generators/hashid.generator';
-import { NanoIdGenerator } from '@shared/infrastructure/ids/generators/nanoid.generator';
-import { SnowflakeGenerator } from '@shared/infrastructure/ids/generators/snowflake.generator';
+} from '@common/infrastructure/ids/generators/basex.generator';
+import { HashIdGenerator } from '@common/infrastructure/ids/generators/hashid.generator';
+import { NanoIdGenerator } from '@common/infrastructure/ids/generators/nanoid.generator';
+import { SnowflakeGenerator } from '@common/infrastructure/ids/generators/snowflake.generator';
 import {
   UuidV4Generator,
   UuidV5Generator,
-} from '@shared/infrastructure/ids/generators/uuid.generator';
+} from '@common/infrastructure/ids/generators/uuid.generator';
 
 type GeneratorUnionType =
   | UuidV4Generator

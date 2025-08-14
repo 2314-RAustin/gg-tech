@@ -1,7 +1,7 @@
 import { v4 as uuidv4, v5 as uuidv5, v6 as uuidV6 } from 'uuid';
 
-import type { IUuidFiveOptions } from '@shared/infrastructure/ids/configs/ids.config';
-import type { IIdGenerator } from '@shared/infrastructure/ids/interfaces/id-generator.interface';
+import type { IUuidFiveOptions } from '@common/infrastructure/ids/configs/ids.config';
+import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
 
 export class UuidV4Generator implements IIdGenerator<void> {
   generate(): string {

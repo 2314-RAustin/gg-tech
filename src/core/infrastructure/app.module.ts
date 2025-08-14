@@ -1,7 +1,7 @@
 import { CatalogModule } from '@catalog/infrastructure/framework/catalog.module';
 import { Module } from '@nestjs/common';
 
-import { IdsModule } from '@shared/infrastructure/ids';
+import { IdsModule } from '@common/infrastructure/ids';
 
 @Module({
   imports: [CatalogModule, IdsModule],

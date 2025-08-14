@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 
 import baseX from 'base-x';
 
-import type { IBaseXOptions } from '@shared/infrastructure/ids/configs/ids.config';
-import type { IIdGenerator } from '@shared/infrastructure/ids/interfaces/id-generator.interface';
+import type { IBaseXOptions } from '@common/infrastructure/ids/configs/ids.config';
+import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
 
 const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const BASE62_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';

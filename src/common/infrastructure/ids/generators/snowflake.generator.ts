@@ -2,8 +2,8 @@
 import type {
   ISnowflakeConfig,
   ISnowflakeOptions,
-} from '@shared/infrastructure/ids/configs/ids.config';
-import type { IIdGenerator } from '@shared/infrastructure/ids/interfaces/id-generator.interface';
+} from '@common/infrastructure/ids/configs/ids.config';
+import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
 
 // Twitter-like Snowflake implementation using BigInt
 // 41 bits timestamp | 5 bits worker | 5 bits process | 12 bits sequence

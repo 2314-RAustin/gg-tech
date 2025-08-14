@@ -1,7 +1,7 @@
 import { customAlphabet, nanoid } from 'nanoid';
 
-import type { INanoIdOptions } from '@shared/infrastructure/ids/configs/ids.config';
-import type { IIdGenerator } from '@shared/infrastructure/ids/interfaces/id-generator.interface';
+import type { INanoIdOptions } from '@common/infrastructure/ids/configs/ids.config';
+import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
 
 export class NanoIdGenerator implements IIdGenerator<INanoIdOptions> {
   generate(options?: INanoIdOptions): string {

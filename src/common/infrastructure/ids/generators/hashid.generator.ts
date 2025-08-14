@@ -1,7 +1,7 @@
 import Hashids from 'hashids';
 
-import type { IHashIdConfig, IHashIdOptions } from '@shared/infrastructure/ids/configs/ids.config';
-import type { IIdGenerator } from '@shared/infrastructure/ids/interfaces/id-generator.interface';
+import type { IHashIdConfig, IHashIdOptions } from '@common/infrastructure/ids/configs/ids.config';
+import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
 
 export class HashIdGenerator implements IIdGenerator<IHashIdOptions> {
   private readonly hasher: Hashids;
