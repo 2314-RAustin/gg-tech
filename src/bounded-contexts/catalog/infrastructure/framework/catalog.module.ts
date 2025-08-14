@@ -7,11 +7,13 @@ import { InMemoryPlatformRepository } from '@catalog/infrastructure/repositories
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 
+import { IdsModule } from '@common/infrastructure/ids';
+
 export const CommandHandlers = [CreateMovieHandler];
 export const QueryHandlers = [];
 
 @Module({
-  imports: [CqrsModule],
+  imports: [CqrsModule, IdsModule],
   controllers: [MovieController, PlatformController],
   providers: [
     {
