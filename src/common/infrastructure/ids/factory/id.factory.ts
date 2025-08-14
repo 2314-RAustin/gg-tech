@@ -14,6 +14,7 @@ import { SnowflakeGenerator } from '@common/infrastructure/ids/generators/snowfl
 import {
   UuidV4Generator,
   UuidV5Generator,
+  UuidV6Generator,
 } from '@common/infrastructure/ids/generators/uuid.generator';
 
 type GeneratorUnionType =
@@ -29,14 +30,13 @@ export class IdFactory implements IIdFactory {
   private readonly registry = new Map<IdKindType, GeneratorUnionType>();
 
   constructor(private readonly config: IIdsConfig = {}) {
-    // Pre-register simple generators that don't need config
     this.registry.set('uuid-v4', new UuidV4Generator());
     this.registry.set('uuid-v5', new UuidV5Generator());
+    this.registry.set('uuid-v6', new UuidV6Generator());
     this.registry.set('nanoid', new NanoIdGenerator());
     this.registry.set('base58', new Base58IdGenerator());
     this.registry.set('base62', new Base62IdGenerator());
 
-    // Config-based generators
     this.registry.set('hashid', new HashIdGenerator(this.config.hashid));
     this.registry.set('snowflake', new SnowflakeGenerator(this.config.snowflake));
   }

@@ -1,6 +1,23 @@
+import { Version1Options } from 'uuid';
+
+export interface IUuidFourOptions {
+  options?: {
+    random?: Uint8Array;
+    rng?: () => Uint8Array;
+  };
+  buf: undefined;
+  offset?: number;
+}
+
 export interface IUuidFiveOptions {
   namespace?: string;
   name?: string;
+}
+
+export interface IUuidSixOptions {
+  options?: Version1Options;
+  buf?: undefined;
+  offset?: number;
 }
 
 export interface IHashIdConfig {
@@ -19,7 +36,7 @@ export interface ISnowflakeConfig {
 }
 
 export interface ISnowflakeOptions {
-  as: 'string' | 'number' | 'bigint';
+  as?: 'string' | 'number' | 'bigint';
 }
 
 export interface IBaseXOptions {

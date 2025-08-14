@@ -7,4 +7,4 @@ export * from '@common/infrastructure/ids/generators/hashid.generator';
 export * from '@common/infrastructure/ids/generators/basex.generator';
 export * from '@common/infrastructure/ids/generators/snowflake.generator';
 export * from '@common/infrastructure/ids/ids.module';
-export * from '@common/infrastructure/ids/ids.service';
+export * from '@common/infrastructure/ids/id-generator.service';

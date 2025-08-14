@@ -1,12 +1,10 @@
-/* eslint-disable prettier/prettier */
 import type {
   ISnowflakeConfig,
   ISnowflakeOptions,
 } from '@common/infrastructure/ids/configs/ids.config';
 import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
 
-// Twitter-like Snowflake implementation using BigInt
-// 41 bits timestamp | 5 bits worker | 5 bits process | 12 bits sequence
+// Twitter-like Snowflake: 41 bits timestamp | 5 bits worker | 5 bits process | 12 bits sequence
 export class SnowflakeGenerator implements IIdGenerator<ISnowflakeOptions> {
   private readonly epoch: number;
   private readonly workerId: number;
@@ -28,12 +26,11 @@ export class SnowflakeGenerator implements IIdGenerator<ISnowflakeOptions> {
     let ts = this.currentTimestamp();
     while (ts <= lastTs) ts = this.currentTimestamp();
     return ts;
-  }
+  }ß
 
   generate(_options?: ISnowflakeOptions): string {
     let timestamp = this.currentTimestamp();
     if (timestamp < this.lastTimestamp) {
-      // clock moved backwards, wait until lastTimestamp
       timestamp = this.waitNextMillis(this.lastTimestamp);
     }
 
@@ -51,7 +48,7 @@ export class SnowflakeGenerator implements IIdGenerator<ISnowflakeOptions> {
     const timePart = (BigInt(timestamp - this.epoch) & ((1n << 41n) - 1n)) << 22n;
     const workerPart = (BigInt(this.workerId) & 0x1fn) << 17n;
     const processPart = (BigInt(this.processId) & 0x1fn) << 12n;
-  const sequencePart = BigInt(this.sequence) & 0xfffn;
-  return (timePart | workerPart | processPart | sequencePart).toString(10);
+    const sequencePart = BigInt(this.sequence) & 0xfffn;
+    return (timePart | workerPart | processPart | sequencePart).toString(10);
   }
 }

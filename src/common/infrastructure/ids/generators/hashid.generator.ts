@@ -1,4 +1,4 @@
-import Hashids from 'hashids';
+import Hashids from 'hashids/cjs';
 
 import type { IHashIdConfig, IHashIdOptions } from '@common/infrastructure/ids/configs/ids.config';
 import type { IIdGenerator } from '@common/infrastructure/ids/interfaces/id-generator.interface';
@@ -12,7 +12,6 @@ export class HashIdGenerator implements IIdGenerator<IHashIdOptions> {
 
   generate(options?: IHashIdOptions): string {
     if (!options?.numbers && options?.numbers !== 0) {
-      // If no numbers provided, just randomize 2 parts to diversify.
       const a = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
       const b = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
       return this.hasher.encode(a, b);
