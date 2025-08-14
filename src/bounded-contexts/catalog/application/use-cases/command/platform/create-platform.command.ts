@@ -1,7 +1,6 @@
 import { ICommand } from '@nestjs/cqrs';
 
 export class CreatePlatformCommand implements ICommand {
-  public readonly id: string;
   public readonly title: string;
   public readonly url: string;
   public readonly countryOfOrigin?: string;
