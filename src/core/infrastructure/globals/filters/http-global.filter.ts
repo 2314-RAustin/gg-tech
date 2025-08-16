@@ -13,6 +13,8 @@ import {
   IErrorLogger,
 } from '@core/infrastructure/globals/filters/types/http-filter.types';
 
+//TODO: Handle domain exceptions
+
 /**
  * Global HTTP exception filter with enhanced error handling and processing
  *

@@ -14,6 +14,8 @@ import {
   IErrorLogger,
 } from '@core/infrastructure/globals/filters/types/microservice-filter.types';
 
+//TODO: Handle domain exceptions
+
 /**
  * Global microservice exception filter with enhanced error handling and processing
  *
