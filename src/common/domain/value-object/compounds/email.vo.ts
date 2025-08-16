@@ -12,8 +12,11 @@ export default class Email extends StringValueObject {
   }
 
   private assureIsValid(): void {
-    if (typeof this._value !== 'string' || !Email.isValid(this._value as string)) {
-      throw new DomainNotAllowedDomainException(`The email ${this._value} is not valid`);
+    if (typeof this._value !== 'string' || !Email.isValid(this._value)) {
+      throw new DomainNotAllowedDomainException(
+        'EMAIL_NOT_ALLOWED',
+        `The email ${this._value} is not valid`,
+      );
     }
   }
 

@@ -76,31 +76,37 @@ export class Address {
 
   protected validate(): void {
     if (!this.street) {
-      throw new InvalidOperationDomainException('Street is required');
-    }
-
-    if (!this.extNumber) {
-      throw new InvalidOperationDomainException('External number is required');
-    }
-
-    if (!this.neighborhood) {
-      throw new InvalidOperationDomainException('Neighborhood is required');
+      throw new InvalidOperationDomainException('STREET_NOT_DEFINED', 'Street is required');
     }
 
     if (!this.zipCode) {
-      throw new InvalidOperationDomainException('Zip code is required');
+      throw new InvalidOperationDomainException('ZIP_CODE_NOT_DEFINED', 'Zip code is required');
     }
 
     if (!this.city) {
-      throw new InvalidOperationDomainException('City is required');
+      throw new InvalidOperationDomainException('CITY_NOT_DEFINED', 'City is required');
     }
 
     if (!this.state) {
-      throw new InvalidOperationDomainException('State is required');
+      throw new InvalidOperationDomainException('STATE_NOT_DEFINED', 'State is required');
     }
 
     if (!this.country) {
-      throw new InvalidOperationDomainException('Country is required');
+      throw new InvalidOperationDomainException('COUNTRY_NOT_DEFINED', 'Country is required');
+    }
+
+    if (!this.extNumber) {
+      throw new InvalidOperationDomainException(
+        'EXTERNAL_NUMBER_NOT_DEFINED',
+        'External number is required',
+      );
+    }
+
+    if (!this.neighborhood) {
+      throw new InvalidOperationDomainException(
+        'NEIGHBORHOOD_NOT_DEFINED',
+        'Neighborhood is required',
+      );
     }
   }
 }

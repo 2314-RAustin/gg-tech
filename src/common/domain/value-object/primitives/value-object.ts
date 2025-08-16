@@ -14,7 +14,7 @@ export abstract class ValueObject<T extends PrimitivesType> {
     const isInvalidValue = value === null || value === undefined;
 
     if (isInvalidValue) {
-      throw new BusinessConflictDomainException('Value must be defined');
+      throw new BusinessConflictDomainException('VALUE_NOT_DEFINED', 'Value must be defined');
     }
   }
 
