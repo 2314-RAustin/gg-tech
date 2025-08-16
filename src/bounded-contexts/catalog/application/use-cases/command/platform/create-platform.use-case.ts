@@ -9,7 +9,7 @@ import { ID_GENERATOR_SERVICE } from '@common/infrastructure/ids/contracts/id-fa
 import { IdGeneratorService } from '@common/infrastructure/ids/id-generator.service';
 
 @CommandHandler(CreatePlatformCommand)
-export class CreatePlatformHandler implements ICommandHandler<CreatePlatformCommand> {
+export class CreatePlatformUseCase implements ICommandHandler<CreatePlatformCommand> {
   constructor(
     @Inject(PLATFORM_REPOSITORY)
     private readonly platformRepository: IPlatformRepository,
@@ -18,11 +18,13 @@ export class CreatePlatformHandler implements ICommandHandler<CreatePlatformComm
     private readonly platformService: PlatformService,
   ) {}
   public async execute(command: CreatePlatformCommand): Promise<void> {
-    await this.ensurePlatformDoesUnique(command);
+    const platformFound = await this.platformRepository.searchByTitle(command.title);
+
+    this.platformService.ensureTitleIsUnique(command.title, platformFound);
 
     const id = this.idGeneratorService.uuidV6();
 
-    await this.platformService.create({
+    this.platformService.create({
       id,
       title: command.title,
       iconURL: command.url,
@@ -30,12 +32,5 @@ export class CreatePlatformHandler implements ICommandHandler<CreatePlatformComm
       launchDate: command.launchDate,
       description: command.description,
     });
-  }
-
-  private async ensurePlatformDoesUnique(command: CreatePlatformCommand): Promise<void> {
-    const platformFound = await this.platformRepository.searchByTitle(command.title);
-    if (platformFound) {
-      throw new Error('Platform with this title already exists');
-    }
   }
 }
