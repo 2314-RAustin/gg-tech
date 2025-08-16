@@ -2,7 +2,8 @@ import {
   IPlatformModelSchema,
   IPlatformPrimitivesSchema,
 } from '@catalog/domain/platform/schemas/platform-primitives.schema';
-import { Title, IconURL } from '@catalog/domain/platform/vos';
+import { Title, IconURL, Country } from '@catalog/domain/platform/vos';
+import { Description } from '@catalog/domain/platform/vos/description.vo';
 import { AggregateRoot } from '@nestjs/cqrs';
 
 export class Platform extends AggregateRoot {
@@ -26,8 +27,20 @@ export class Platform extends AggregateRoot {
     return this.schema.title;
   }
 
+  get description(): Description | undefined {
+    return this.schema.description;
+  }
+
   get iconURL(): IconURL {
     return this.schema.iconURL;
+  }
+
+  get countryOfOrigin(): Country | undefined {
+    return this.schema.countryOfOrigin;
+  }
+
+  get launchDate(): Date | undefined {
+    return this.schema.launchDate;
   }
 
   get createdAt(): Date {
