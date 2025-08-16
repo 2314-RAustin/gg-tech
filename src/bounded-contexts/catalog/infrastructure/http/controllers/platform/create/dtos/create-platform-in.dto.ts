@@ -78,7 +78,7 @@ export class CreatePlatformInDto {
     return value;
   })
   @Type(() => Date)
-  launchDate?: Date | string;
+  launchDate?: Date;
 
   @IsOptional()
   @IsString()
