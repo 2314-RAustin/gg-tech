@@ -4,9 +4,9 @@ import { Platform } from '@catalog/domain/platform/platform.model';
 export class InMemoryPlatformRepository implements IPlatformRepository {
   private readonly platforms: Platform[] = [];
 
-  async create(platform: Platform): Promise<Platform> {
+  public persist(platform: Platform): Promise<void> {
     this.platforms.push(platform);
-    return Promise.resolve(platform);
+    return Promise.resolve();
   }
 
   searchByTitle(title: string): Promise<Platform | null> {
