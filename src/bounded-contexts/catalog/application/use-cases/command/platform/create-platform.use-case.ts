@@ -1,6 +1,7 @@
 import { CreatePlatformCommand } from '@catalog/application/use-cases/command/platform/create-platform.command';
 import { PLATFORM_REPOSITORY } from '@catalog/domain/constants/injection-tokens';
 import { IPlatformRepository } from '@catalog/domain/platform/platform.contract';
+import { Platform } from '@catalog/domain/platform/platform.model';
 import { PlatformService } from '@catalog/domain/platform/platform.service';
 import { Inject } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
@@ -11,20 +12,18 @@ import { IdGeneratorService } from '@common/infrastructure/ids/id-generator.serv
 @CommandHandler(CreatePlatformCommand)
 export class CreatePlatformUseCase implements ICommandHandler<CreatePlatformCommand> {
   constructor(
-    @Inject(PLATFORM_REPOSITORY)
-    private readonly platformRepository: IPlatformRepository,
-    @Inject(ID_GENERATOR_SERVICE)
-    private readonly idGeneratorService: IdGeneratorService,
+    @Inject(PLATFORM_REPOSITORY) private readonly platformRepository: IPlatformRepository,
+    @Inject(ID_GENERATOR_SERVICE) private readonly idGeneratorService: IdGeneratorService,
     private readonly platformService: PlatformService,
   ) {}
-  public async execute(command: CreatePlatformCommand): Promise<void> {
+  public async execute(command: CreatePlatformCommand): Promise<Platform> {
     const platformFound = await this.platformRepository.searchByTitle(command.title);
 
     this.platformService.ensureTitleIsUnique(command.title, platformFound);
 
     const id = this.idGeneratorService.uuidV6();
 
-    this.platformService.create({
+    const platform = Platform.create({
       id,
       title: command.title,
       iconURL: command.url,
@@ -32,5 +31,9 @@ export class CreatePlatformUseCase implements ICommandHandler<CreatePlatformComm
       launchDate: command.launchDate,
       description: command.description,
     });
+
+    await this.platformRepository.persist(platform);
+
+    return platform;
   }
 }
