@@ -1,4 +1,5 @@
 import {
+  ICreatePlatformSchema,
   IPlatformModelSchema,
   IPlatformPrimitivesSchema,
 } from '@catalog/domain/platform/schemas/platform-primitives.schema';
@@ -59,5 +60,18 @@ export class Platform extends AggregateRoot {
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };
+  }
+
+  public static create(schema: ICreatePlatformSchema): Platform {
+    return new Platform({
+      id: schema.id,
+      title: new Title(schema.title),
+      iconURL: new IconURL(schema.iconURL),
+      countryOfOrigin: schema.countryOfOrigin ? new Country(schema.countryOfOrigin) : undefined,
+      launchDate: schema.launchDate,
+      description: schema.description ? new Description(schema.description) : undefined,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
   }
 }
