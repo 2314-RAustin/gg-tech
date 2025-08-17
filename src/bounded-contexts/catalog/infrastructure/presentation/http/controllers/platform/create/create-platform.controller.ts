@@ -1,7 +1,7 @@
 import { CreatePlatformCommand } from '@catalog/application/use-cases/command/platform/create-platform.command';
 import { Platform } from '@catalog/domain/platform/platform.model';
-import { CreatePlatformInDto } from '@catalog/infrastructure/http/controllers/platform/create/dtos/create-platform-in.dto';
-import { CreatePlatformOutDto } from '@catalog/infrastructure/http/controllers/platform/create/dtos/create-platform-out.dto';
+import { CreatePlatformInDto } from '@catalog/infrastructure/presentation/http/controllers/platform/create/dtos/create-platform-in.dto';
+import { CreatePlatformOutDto } from '@catalog/infrastructure/presentation/http/controllers/platform/create/dtos/create-platform-out.dto';
 import { Controller, Post, Body } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 

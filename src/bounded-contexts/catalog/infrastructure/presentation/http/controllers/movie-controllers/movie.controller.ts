@@ -1,6 +1,6 @@
 import { CreateMovieCommand } from '@catalog/application/use-cases/command/movie/create-movie.command';
 import { Movie } from '@catalog/domain/movie/movie.model';
-import { CreateMovieDto } from '@catalog/infrastructure/http/dtos/create-movie.dto';
+import { CreateMovieDto } from '@catalog/infrastructure/presentation/http/dtos/create-movie.dto';
 import { Controller, Post, Body } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 
