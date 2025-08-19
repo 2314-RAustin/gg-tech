@@ -1,6 +1,7 @@
 import { CreateMovieHandler } from '@catalog/application/use-cases/command/movie/create-movie.use-case';
-import { CreatePlatformCommand } from '@catalog/application/use-cases/command/platform/create-platform.command';
-import { MOVIE_REPOSITORY } from '@catalog/domain/constants/injection-tokens';
+import { CreatePlatformUseCase } from '@catalog/application/use-cases/command/platform/create-platform.use-case';
+import { MOVIE_REPOSITORY, PLATFORM_REPOSITORY } from '@catalog/domain/constants/injection-tokens';
+import { PlatformService } from '@catalog/domain/platform/platform.service';
 import { InMemoryMovieRepository } from '@catalog/infrastructure/persistence/repositories/in-memory-movie.repository';
 import { InMemoryPlatformRepository } from '@catalog/infrastructure/persistence/repositories/in-memory-platform.repository';
 import { MovieController } from '@catalog/infrastructure/presentation/http/controllers/movie-controllers/movie.controller';
@@ -10,8 +11,9 @@ import { CqrsModule } from '@nestjs/cqrs';
 
 import { IdsModule } from '@common/infrastructure/ids';
 
-export const CommandHandlers = [CreateMovieHandler, CreatePlatformCommand];
-export const QueryHandlers = [];
+const CommandUseCases = [CreateMovieHandler, CreatePlatformUseCase];
+const QueryUseCases = [];
+const DomainService = [PlatformService];
 
 @Module({
   imports: [CqrsModule, IdsModule],
@@ -22,11 +24,12 @@ export const QueryHandlers = [];
       useClass: InMemoryMovieRepository,
     },
     {
-      provide: 'PlatformRepository',
+      provide: PLATFORM_REPOSITORY,
       useClass: InMemoryPlatformRepository,
     },
-    ...CommandHandlers,
-    ...QueryHandlers,
+    ...CommandUseCases,
+    ...QueryUseCases,
+    ...DomainService,
   ],
 })
 export class CatalogModule {}
