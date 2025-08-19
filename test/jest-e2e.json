@@ -1,0 +1,23 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "../",
+  "testRegex": ".*\\.e2e-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "collectCoverageFrom": ["**/*.(t|j)s"],
+  "coverageDirectory": "../coverage-e2e",
+  "testEnvironment": "node",
+  "testTimeout": 30000,
+  "moduleNameMapper": {
+    "^@core/(.*)": "<rootDir>/src/core/$1",
+    "^@core$": "<rootDir>/src/core",
+    "^@common/(.*)": "<rootDir>/src/common/$1",
+    "^@common$": "<rootDir>/src/common",
+    "^@shared/(.*)": "<rootDir>/src/shared/$1",
+    "^@shared$": "<rootDir>/src/shared",
+    "^@catalog/(.*)": "<rootDir>/src/bounded-contexts/catalog/$1",
+  "^@catalog$": "<rootDir>/src/bounded-contexts/catalog",
+  "^nanoid$": "<rootDir>/test/shims/nanoid.js"
+  }
+}
