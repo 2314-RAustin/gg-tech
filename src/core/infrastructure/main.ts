@@ -2,6 +2,7 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from '@core/infrastructure/app.module';
+import { DomainExceptionFilter } from '@core/infrastructure/globals/filters/domain-exception.filter';
 import { HttpGlobalFilter } from '@core/infrastructure/globals/filters/http-global.filter';
 import {
   TimeoutGlobalInterceptor,
@@ -19,7 +20,7 @@ async function bootstrap(): Promise<void> {
     new ValidationPipe({ forbidUnknownValues: true, whitelist: true }),
   );
 
-  app.useGlobalFilters(new HttpGlobalFilter());
+  app.useGlobalFilters(new HttpGlobalFilter(), new DomainExceptionFilter());
 
   await app.listen(process.env.PORT ?? 3000);
 }
