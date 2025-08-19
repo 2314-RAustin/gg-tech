@@ -1,5 +1,5 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, Logger } from '@nestjs/common';
-import { Observable, throwError } from 'rxjs';
+import { Response } from 'express';
 
 import { HttpContextExtractor } from '@core/infrastructure/globals/filters/extractors/http-context.extractor';
 import { HttpErrorDetailsExtractor } from '@core/infrastructure/globals/filters/extractors/http-error-details.extractor';
@@ -13,7 +13,7 @@ import {
   IErrorLogger,
 } from '@core/infrastructure/globals/filters/types/http-filter.types';
 
-//TODO: Handle domain exceptions
+// Global HTTP exception filter
 
 /**
  * Global HTTP exception filter with enhanced error handling and processing
@@ -77,7 +77,7 @@ export class HttpGlobalFilter implements ExceptionFilter {
    * @param host - The arguments host containing the execution context
    * @returns Observable that emits the formatted error response
    */
-  catch(exception: HttpException, host: ArgumentsHost): Observable<never> {
+  catch(exception: HttpException, host: ArgumentsHost): void {
     try {
       // Extract HTTP context information
       const context = this.contextExtractor.extractContext(host);
@@ -99,10 +99,21 @@ export class HttpGlobalFilter implements ExceptionFilter {
         this.mergedConfig,
       );
 
-      return throwError(() => errorResponse);
+      // Write HTTP response directly to avoid open handles/timeouts
+      const http = host.switchToHttp();
+      const res = http.getResponse<Response>();
+      const status = errorDetails.status ?? exception.getStatus?.() ?? 500;
+      if (res && typeof res.status === 'function' && typeof res.json === 'function') {
+        res.status(status).json(errorResponse);
+        return;
+      }
+      // Fallback: if response is not available, log and swallow
+      this.logger.error('HTTP response object not available in HttpGlobalFilter');
+      return;
     } catch (processingError) {
       // Fallback error handling if any processing step fails
-      return this.handleProcessingError(exception, processingError);
+      this.handleProcessingError(exception, processingError, host);
+      return;
     }
   }
 
@@ -126,7 +137,8 @@ export class HttpGlobalFilter implements ExceptionFilter {
   private handleProcessingError(
     originalException: HttpException,
     processingError: unknown,
-  ): Observable<never> {
+    host: ArgumentsHost,
+  ): void {
     // Create a minimal error response when processing fails
     const fallbackResponse = {
       error: {
@@ -140,7 +152,13 @@ export class HttpGlobalFilter implements ExceptionFilter {
     // Log the processing error for debugging
     this.logger.error('Error processing HTTP exception:', processingError);
     this.logger.error('Original exception:', originalException);
-
-    return throwError(() => fallbackResponse);
+    const http = host.switchToHttp();
+    const res = http.getResponse<Response>();
+    if (res && typeof res.status === 'function' && typeof res.json === 'function') {
+      res.status(fallbackResponse.error.status).json(fallbackResponse);
+      return;
+    }
+    // If for some reason we cannot write the response, at least log it
+    this.logger.error('Unable to write fallback HTTP error response.');
   }
 }
