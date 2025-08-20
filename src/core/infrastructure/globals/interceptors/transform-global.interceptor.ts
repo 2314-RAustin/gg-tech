@@ -1,9 +1,4 @@
-import {
-  CallHandler,
-  ExecutionContext,
-  Injectable,
-  NestInterceptor,
-} from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -27,16 +22,13 @@ import {
  * - SOLID design principles compliance
  */
 @Injectable()
-export class TransformGlobalInterceptor<T>
-  implements NestInterceptor<T, IApiResponse<T>>
-{
-  private static readonly DEFAULT_CONFIG: Required<IGlobalTransformInterceptorConfig> =
-    {
-      includeTimestamp: true,
-      includePath: true,
-      customErrorsField: {},
-      enableDebugMode: false,
-    };
+export class TransformGlobalInterceptor<T> implements NestInterceptor<T, IApiResponse<T>> {
+  private static readonly DEFAULT_CONFIG: Required<IGlobalTransformInterceptorConfig> = {
+    includeTimestamp: true,
+    includePath: true,
+    customErrorsField: {},
+    enableDebugMode: false,
+  };
 
   constructor(
     private readonly metadataExtractor: IResponseMetadataExtractor = new ResponseMetadataExtractor(),
@@ -50,10 +42,7 @@ export class TransformGlobalInterceptor<T>
    * @param next - Call handler for the next interceptor/handler
    * @returns Observable with transformed response
    */
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<IApiResponse<T>> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<IApiResponse<T>> {
     return next.handle().pipe(
       map((data: T): IApiResponse<T> => {
         return this.transformResponse(data, context);
@@ -67,10 +56,7 @@ export class TransformGlobalInterceptor<T>
    * @param context - Execution context
    * @returns Transformed response
    */
-  private transformResponse(
-    data: T,
-    context: ExecutionContext,
-  ): IApiResponse<T> {
+  private transformResponse(data: T, context: ExecutionContext): IApiResponse<T> {
     // Check if transformation should be applied
     if (!this.transformationStrategy.shouldTransform(data, context)) {
       return this.createPassThroughResponse(data, context);
@@ -80,10 +66,7 @@ export class TransformGlobalInterceptor<T>
     const metadata = this.metadataExtractor.extractMetadata(context);
 
     // Apply transformation
-    const transformedResponse = this.transformationStrategy.transform(
-      data,
-      metadata,
-    );
+    const transformedResponse = this.transformationStrategy.transform(data, metadata);
 
     // Handle special cases where transformation returns undefined
     if (transformedResponse === undefined) {
@@ -97,10 +80,7 @@ export class TransformGlobalInterceptor<T>
   /**
    * Creates a pass-through response when transformation is not needed
    */
-  private createPassThroughResponse(
-    data: T,
-    context: ExecutionContext,
-  ): IApiResponse<T> {
+  private createPassThroughResponse(data: T, context: ExecutionContext): IApiResponse<T> {
     const metadata = this.metadataExtractor.extractMetadata(context);
     return {
       statusCode: metadata.statusCode,
@@ -114,10 +94,7 @@ export class TransformGlobalInterceptor<T>
   /**
    * Handles special cases like null and undefined data
    */
-  private handleSpecialCaseResponse(
-    data: T,
-    context: ExecutionContext,
-  ): IApiResponse<T> {
+  private handleSpecialCaseResponse(data: T, context: ExecutionContext): IApiResponse<T> {
     const httpContext = context.switchToHttp();
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const response = httpContext.getResponse();
@@ -137,9 +114,7 @@ export class TransformGlobalInterceptor<T>
   /**
    * Applies configuration overrides to the response
    */
-  private applyConfigurationOverrides(
-    response: IApiResponse<T>,
-  ): IApiResponse<T> {
+  private applyConfigurationOverrides(response: IApiResponse<T>): IApiResponse<T> {
     const mergedConfig = this.mergedConfig;
 
     return {
@@ -154,11 +129,7 @@ export class TransformGlobalInterceptor<T>
    * Sets the HTTP status code on the response object
    */
   private setResponseStatus(response: unknown, statusCode: number): void {
-    if (
-      typeof response === 'object' &&
-      response !== null &&
-      'status' in response
-    ) {
+    if (typeof response === 'object' && response !== null && 'status' in response) {
       const statusMethod = (response as { status: unknown }).status;
       if (typeof statusMethod === 'function') {
         (statusMethod as (code: number) => void)(statusCode);
