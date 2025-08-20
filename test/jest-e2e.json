@@ -1,7 +1,7 @@
 {
   "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": "../",
-  "testRegex": ".*-e2e-spec\\.test\\.ts$",
+  "testRegex": "test/e2e/.*-e2e-spec\\.test\\.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
   },
@@ -17,7 +17,7 @@
     "^@shared/(.*)": "<rootDir>/src/shared/$1",
     "^@shared$": "<rootDir>/src/shared",
     "^@catalog/(.*)": "<rootDir>/src/bounded-contexts/catalog/$1",
-  "^@catalog$": "<rootDir>/src/bounded-contexts/catalog",
-  "^nanoid$": "<rootDir>/test/shims/nanoid.js"
+    "^@catalog$": "<rootDir>/src/bounded-contexts/catalog",
+    "^nanoid$": "<rootDir>/test/shims/nanoid.js"
   }
 }
