@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { SUPPORTED_COUNTRIES } from '@catalog/domain/constants/general-rules';
+import { IsValidDateRange } from '@catalog/infrastructure/presentation/validators/date-range.validator';
+import { IsValidDescription } from '@catalog/infrastructure/presentation/validators/description.validator';
 import { Transform, Type } from 'class-transformer';
 import {
   IsString,
@@ -54,29 +56,7 @@ export class CreatePlatformInDto {
       message: 'Launch date must be a valid date in ISO format (YYYY-MM-DD)',
     },
   )
-  @Transform(({ value }: { value: unknown }) => {
-    if (!value) return value;
-
-    if (typeof value !== 'string') {
-      throw new Error('Launch date must be a string');
-    }
-
-    const date = new Date(value);
-    const now = new Date();
-    const oneYearFromNow = new Date();
-    oneYearFromNow.setFullYear(now.getFullYear() + 1);
-
-    if (date > oneYearFromNow) {
-      throw new Error('Launch date cannot be more than 1 year in the future');
-    }
-
-    const minimumDate = new Date('1990-01-01');
-    if (date < minimumDate) {
-      throw new Error('Launch date cannot be before 1990');
-    }
-
-    return value;
-  })
+  @IsValidDateRange()
   @Type(() => Date)
   launchDate?: Date;
 
@@ -89,17 +69,13 @@ export class CreatePlatformInDto {
   @Length(10, 500, {
     message: 'Platform description must be between 10 and 500 characters',
   })
+  @IsValidDescription()
   @Transform(({ value }: { value: unknown }) => {
     if (!value) return value;
-
-    if (typeof value !== 'string') {
-      throw new Error('Description must be a string');
+    if (typeof value === 'string') {
+      return value.trim();
     }
-
-    if (value.trim().length < 10) {
-      throw new Error('Platform description must contain at least 10 meaningful characters');
-    }
-    return value.trim();
+    return value;
   })
   description?: string;
 }
