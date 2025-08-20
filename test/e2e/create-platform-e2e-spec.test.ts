@@ -32,14 +32,6 @@ describe('Platform - Create (e2e)', () => {
 
     app.useGlobalFilters(new DomainExceptionFilter());
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    // Minimal setup mirroring main.ts for validation and domain exceptions only
-    // app.useGlobalPipes(
-    //   new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }),
-    // );
-    // app.useGlobalFilters(new DomainExceptionFilter());
-
     await app.init();
   });
 
@@ -279,7 +271,7 @@ describe('Platform - Create (e2e)', () => {
 
   describe('Given an invalid launch date', () => {
     describe('When POST /catalog/platforms with invalid date format', () => {
-      it('Then returns 500 with transform error', async () => {
+      it('Then returns 400 with validation error', async () => {
         // Given
         const payload = {
           title: `Netflix-${ts}`,
@@ -293,13 +285,18 @@ describe('Platform - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(500);
-        expect(res.body.message).toBe('Internal server error');
+        expect(res.status).toBe(400);
+        expect(res.body.message).toBe('Validation failed');
+        expect(res.body.errors).toHaveLength(1);
+        expect(res.body.errors[0].field).toBe('launchDate');
+        expect(res.body.errors[0].constraints.isDateString).toBe(
+          'Launch date must be a valid date in ISO format (YYYY-MM-DD)',
+        );
       });
     });
 
     describe('When POST /catalog/platforms with date too far in future', () => {
-      it('Then returns 500 with transform error', async () => {
+      it('Then returns 400 with validation error', async () => {
         // Given
         const futureDate = new Date();
         futureDate.setFullYear(futureDate.getFullYear() + 2);
@@ -316,13 +313,18 @@ describe('Platform - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(500);
-        expect(res.body.message).toBe('Internal server error');
+        expect(res.status).toBe(400);
+        expect(res.body.message).toBe('Validation failed');
+        expect(res.body.errors).toHaveLength(1);
+        expect(res.body.errors[0].field).toBe('launchDate');
+        expect(res.body.errors[0].constraints.isValidDateRange).toBe(
+          'Launch date cannot be more than 1 year in the future',
+        );
       });
     });
 
     describe('When POST /catalog/platforms with date before 1990', () => {
-      it('Then returns 500 with transform error', async () => {
+      it('Then returns 400 with validation error', async () => {
         // Given
         const payload = {
           title: `Netflix-${ts}`,
@@ -336,15 +338,20 @@ describe('Platform - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(500);
-        expect(res.body.message).toBe('Internal server error');
+        expect(res.status).toBe(400);
+        expect(res.body.message).toBe('Validation failed');
+        expect(res.body.errors).toHaveLength(1);
+        expect(res.body.errors[0].field).toBe('launchDate');
+        expect(res.body.errors[0].constraints.isValidDateRange).toBe(
+          'Launch date cannot be before 1990',
+        );
       });
     });
   });
 
   describe('Given an invalid description', () => {
     describe('When POST /catalog/platforms with description too short', () => {
-      it('Then returns 500 with transform error', async () => {
+      it('Then returns 400 with validation error', async () => {
         // Given
         const payload = {
           title: `Netflix-${ts}`,
@@ -357,8 +364,13 @@ describe('Platform - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(500);
-        expect(res.body.message).toBe('Internal server error');
+        expect(res.status).toBe(400);
+        expect(res.body.message).toBe('Validation failed');
+        expect(res.body.errors).toHaveLength(1);
+        expect(res.body.errors[0].field).toBe('description');
+        expect(res.body.errors[0].constraints.isValidDescription).toBe(
+          'Platform description must contain at least 10 meaningful characters',
+        );
       });
     });
 
@@ -411,7 +423,7 @@ describe('Platform - Create (e2e)', () => {
     });
 
     describe('When POST /catalog/platforms with description containing only whitespace', () => {
-      it('Then returns 500 with transform error', async () => {
+      it('Then returns 400 with validation error', async () => {
         // Given
         const payload = {
           title: `Netflix-${ts}`,
@@ -424,8 +436,13 @@ describe('Platform - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(500);
-        expect(res.body.message).toBe('Internal server error');
+        expect(res.status).toBe(400);
+        expect(res.body.message).toBe('Validation failed');
+        expect(res.body.errors).toHaveLength(1);
+        expect(res.body.errors[0].field).toBe('description');
+        expect(res.body.errors[0].constraints.isNotEmpty).toBe(
+          'Description cannot be empty if provided',
+        );
       });
     });
   });
