@@ -71,8 +71,8 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
-    "testRegex": ".*-e2e-spec\\.test\\.ts$",
+    "rootDir": "./",
+    "testRegex": ".*\\.test\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
@@ -80,6 +80,17 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@core/(.*)": "<rootDir>/src/core/$1",
+      "^@core$": "<rootDir>/src/core",
+      "^@common/(.*)": "<rootDir>/src/common/$1",
+      "^@common$": "<rootDir>/src/common",
+      "^@shared/(.*)": "<rootDir>/src/shared/$1",
+      "^@shared$": "<rootDir>/src/shared",
+      "^@catalog/(.*)": "<rootDir>/src/bounded-contexts/catalog/$1",
+      "^@catalog$": "<rootDir>/src/bounded-contexts/catalog",
+      "^nanoid$": "<rootDir>/test/shims/nanoid.js"
+    }
   }
 }
