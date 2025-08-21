@@ -18,6 +18,7 @@ export interface IGlobalHttpFilterConfig {
  */
 export interface IErrorDetails {
   readonly message: string;
+  readonly errors: Record<string, unknown>;
   readonly name: string;
   readonly status: number;
   readonly stack?: string;
