@@ -49,6 +49,7 @@ export class DefaultHttpErrorResponseFormatter implements IErrorResponseFormatte
   private formatErrorObject(errorDetails: IErrorDetails): IErrorDetails {
     return {
       message: errorDetails.message,
+      errors: errorDetails.errors,
       name: errorDetails.name,
       status: errorDetails.status,
       timestamp: errorDetails.timestamp,
