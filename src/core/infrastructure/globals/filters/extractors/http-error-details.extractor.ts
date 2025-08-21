@@ -44,6 +44,7 @@ export class HttpErrorDetailsExtractor implements IErrorDetailsExtractor {
 
     return {
       message: this.extractMessage(exceptionResponse, mergedConfig),
+      errors: this.extractErrors(exceptionResponse),
       name: this.extractErrorName(exceptionResponse, exception),
       status: this.extractStatusCode(exception),
       stack: this.extractStackTrace(exception, mergedConfig),
@@ -109,6 +110,14 @@ export class HttpErrorDetailsExtractor implements IErrorDetailsExtractor {
     }
 
     return 'Internal Server Error';
+  }
+
+  private extractErrors(exceptionResponse: Record<string, unknown>): Record<string, unknown> {
+    if (typeof exceptionResponse.errors === 'object' && exceptionResponse.errors !== null) {
+      return exceptionResponse.errors as Record<string, unknown>;
+    }
+
+    return {};
   }
 
   /**
