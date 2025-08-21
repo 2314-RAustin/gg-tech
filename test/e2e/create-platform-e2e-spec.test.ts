@@ -4,6 +4,7 @@ import request from 'supertest';
 
 /* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 import { AppModule } from '@core/infrastructure/app.module';
+import { HttpGlobalFilter } from '@core/infrastructure/globals/filters';
 import { DomainExceptionFilter } from '@core/infrastructure/globals/filters/domain-exception.filter';
 import {
   TimeoutGlobalInterceptor,
@@ -30,7 +31,7 @@ describe('Platform - Create (e2e)', () => {
       new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }),
     );
 
-    app.useGlobalFilters(new DomainExceptionFilter());
+    app.useGlobalFilters(new HttpGlobalFilter(), new DomainExceptionFilter());
 
     await app.init();
   });
@@ -93,10 +94,12 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('title');
-        expect(res.body.errors[0].constraints.isNotEmpty).toBe('Platform title cannot be empty');
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('title');
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+          'Platform title cannot be empty',
+        );
       });
     });
 
@@ -115,10 +118,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('title');
-        expect(res.body.errors[0].constraints.isLength).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('title');
+        expect(res.body.error.errors[0].constraints.isLength).toBe(
           'Platform title must be between 2 and 100 characters',
         );
       });
@@ -139,10 +142,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('title');
-        expect(res.body.errors[0].constraints.isLength).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('title');
+        expect(res.body.error.errors[0].constraints.isLength).toBe(
           'Platform title must be between 2 and 100 characters',
         );
       });
@@ -165,10 +168,12 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('url');
-        expect(res.body.errors[0].constraints.isNotEmpty).toBe('Platform URL cannot be empty');
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('url');
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+          'Platform URL cannot be empty',
+        );
       });
     });
 
@@ -187,10 +192,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('url');
-        expect(res.body.errors[0].constraints.matches).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('url');
+        expect(res.body.error.errors[0].constraints.matches).toBe(
           'Platform URL must start with https://',
         );
       });
@@ -211,10 +216,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('url');
-        expect(res.body.errors[0].constraints.matches).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('url');
+        expect(res.body.error.errors[0].constraints.matches).toBe(
           'Platform URL must start with https://',
         );
       });
@@ -237,10 +242,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('countryOfOrigin');
-        expect(res.body.errors[0].constraints.isIn).toContain('Country must be one of:');
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('countryOfOrigin');
+        expect(res.body.error.errors[0].constraints.isIn).toContain('Country must be one of:');
       });
     });
 
@@ -259,10 +264,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('countryOfOrigin');
-        expect(res.body.errors[0].constraints.isNotEmpty).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('countryOfOrigin');
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Country cannot be empty if provided',
         );
       });
@@ -286,10 +291,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('launchDate');
-        expect(res.body.errors[0].constraints.isDateString).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('launchDate');
+        expect(res.body.error.errors[0].constraints.isDateString).toBe(
           'Launch date must be a valid date in ISO format (YYYY-MM-DD)',
         );
       });
@@ -314,10 +319,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('launchDate');
-        expect(res.body.errors[0].constraints.isValidDateRange).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('launchDate');
+        expect(res.body.error.errors[0].constraints.isValidDateRange).toBe(
           'Launch date cannot be more than 1 year in the future',
         );
       });
@@ -339,10 +344,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('launchDate');
-        expect(res.body.errors[0].constraints.isValidDateRange).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('launchDate');
+        expect(res.body.error.errors[0].constraints.isValidDateRange).toBe(
           'Launch date cannot be before 1990',
         );
       });
@@ -365,10 +370,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('description');
-        expect(res.body.errors[0].constraints.isValidDescription).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('description');
+        expect(res.body.error.errors[0].constraints.isValidDescription).toBe(
           'Platform description must contain at least 10 meaningful characters',
         );
       });
@@ -389,10 +394,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('description');
-        expect(res.body.errors[0].constraints.isLength).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('description');
+        expect(res.body.error.errors[0].constraints.isLength).toBe(
           'Platform description must be between 10 and 500 characters',
         );
       });
@@ -413,10 +418,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('description');
-        expect(res.body.errors[0].constraints.isNotEmpty).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('description');
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Description cannot be empty if provided',
         );
       });
@@ -437,10 +442,10 @@ describe('Platform - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.message).toBe('Validation failed');
-        expect(res.body.errors).toHaveLength(1);
-        expect(res.body.errors[0].field).toBe('description');
-        expect(res.body.errors[0].constraints.isNotEmpty).toBe(
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('description');
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Description cannot be empty if provided',
         );
       });
