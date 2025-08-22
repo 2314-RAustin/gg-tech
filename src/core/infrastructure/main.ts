@@ -17,7 +17,7 @@ async function bootstrap(): Promise<void> {
 
   app.useGlobalPipes(
     new ValidationGlobalPipe(),
-    new ValidationPipe({ forbidUnknownValues: true, whitelist: true }),
+    new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }),
   );
 
   app.useGlobalFilters(new HttpGlobalFilter(), new DomainExceptionFilter());
