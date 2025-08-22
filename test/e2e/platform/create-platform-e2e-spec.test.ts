@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -15,7 +16,55 @@ import { ValidationGlobalPipe } from '@core/infrastructure/globals/pipes';
 describe('Platform - Create (e2e)', () => {
   jest.setTimeout(30000);
   let app: INestApplication;
-  const ts = Date.now();
+
+  // Type for platform payload
+  interface IPlatformPayload {
+    title: string;
+    url: string;
+    countryOfOrigin: string;
+    description: string;
+    launchDate?: string;
+  }
+
+  // Helper functions using Faker
+  const createValidPayload = (): IPlatformPayload => ({
+    title: faker.company.name().substring(0, 50), // Ensure title is within limits
+    url: `https://${faker.internet.domainName()}/${faker.system.fileName()}.png`,
+    countryOfOrigin: faker.helpers.arrayElement([
+      'United States',
+      'United Kingdom',
+      'Canada',
+      'Germany',
+      'France',
+      'Spain',
+    ]),
+    description: faker.lorem.paragraph({ min: 2, max: 4 }),
+  });
+
+  const createInvalidTitlePayload = (titleOverride: string): IPlatformPayload => ({
+    ...createValidPayload(),
+    title: titleOverride,
+  });
+
+  const createInvalidUrlPayload = (urlOverride: string): IPlatformPayload => ({
+    ...createValidPayload(),
+    url: urlOverride,
+  });
+
+  const createInvalidCountryPayload = (countryOverride: string): IPlatformPayload => ({
+    ...createValidPayload(),
+    countryOfOrigin: countryOverride,
+  });
+
+  const createInvalidDescriptionPayload = (descriptionOverride: string): IPlatformPayload => ({
+    ...createValidPayload(),
+    description: descriptionOverride,
+  });
+
+  const createInvalidDatePayload = (dateOverride: string): IPlatformPayload => ({
+    ...createValidPayload(),
+    launchDate: dateOverride,
+  });
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -46,12 +95,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms', () => {
       it('Then returns 201 with the created platform', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createValidPayload();
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -82,12 +126,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty title', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: '',
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidTitlePayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -106,12 +145,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with title too short', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: 'A',
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidTitlePayload('A');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -130,12 +164,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with title too long', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: 'A'.repeat(101),
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidTitlePayload(faker.lorem.words(30).substring(0, 101)); // Ensure exactly 101 chars
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -156,12 +185,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty URL', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: '',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidUrlPayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -180,12 +204,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with non-HTTPS URL', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'http://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidUrlPayload(`http://${faker.internet.domainName()}/icon.png`);
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -204,12 +223,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with invalid URL format', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'not-a-valid-url',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidUrlPayload(faker.lorem.word());
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -230,12 +244,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with unsupported country', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'InvalidCountry',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidCountryPayload(faker.location.country());
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -252,12 +261,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty country when provided', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: '',
-          description: 'Streaming platform for movies and series',
-        };
+        const payload = createInvalidCountryPayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -278,13 +282,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with invalid date format', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-          launchDate: 'invalid-date',
-        };
+        const payload = createInvalidDatePayload(faker.lorem.word());
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -303,16 +301,8 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with date too far in future', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const futureDate = new Date();
-        futureDate.setFullYear(futureDate.getFullYear() + 2);
-
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-          launchDate: futureDate.toISOString().split('T')[0],
-        };
+        const futureDate = faker.date.future({ years: 2, refDate: new Date() });
+        const payload = createInvalidDatePayload(futureDate.toISOString().split('T')[0]);
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -331,13 +321,8 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with date before 1990', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Streaming platform for movies and series',
-          launchDate: '1989-12-31',
-        };
+        const pastDate = faker.date.past({ years: 50, refDate: new Date('1989-12-31') });
+        const payload = createInvalidDatePayload(pastDate.toISOString().split('T')[0]);
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -358,12 +343,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with description too short', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'Short',
-        };
+        const payload = createInvalidDescriptionPayload(faker.lorem.word().substring(0, 5));
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -382,12 +362,8 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with description too long', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: 'A'.repeat(501),
-        };
+        const longDescription = faker.lorem.paragraphs(10).substring(0, 501);
+        const payload = createInvalidDescriptionPayload(longDescription);
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -406,12 +382,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty description when provided', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: '',
-        };
+        const payload = createInvalidDescriptionPayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
@@ -430,12 +401,7 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with description containing only whitespace', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = {
-          title: `Netflix-${ts}`,
-          url: 'https://assets.netflix.com/icon.png',
-          countryOfOrigin: 'United States',
-          description: '   ',
-        };
+        const payload = createInvalidDescriptionPayload('   ');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
