@@ -1,4 +1,4 @@
-import { CreatePlatformCommand } from '@catalog/application/use-cases/command/platform/create-platform.command';
+import { CreatePlatformCommand } from '@catalog/application/use-cases/command/platform/create/create-platform.command';
 import { Platform } from '@catalog/domain/platform/platform.model';
 import { CreatePlatformInDto } from '@catalog/infrastructure/presentation/http/controllers/platform/create/dtos/create-platform-in.dto';
 import { CreatePlatformOutDto } from '@catalog/infrastructure/presentation/http/controllers/platform/create/dtos/create-platform-out.dto';
