@@ -1,26 +1,36 @@
-export class Description {
-  public readonly value: string;
+import { DescriptionInvalidException } from '@catalog/domain/platform/exceptions/description-invalid.exception';
 
+import { StringValueObject } from '@common/domain/value-object/primitives/string-value-object';
+
+export class Description extends StringValueObject {
   constructor(value: string) {
+    super(value);
     this.ensureValidDescription(value);
-    this.value = value;
   }
 
   private ensureValidDescription(value: string): void {
     if (!value || value.trim().length === 0) {
-      throw new Error('Platform description cannot be empty');
+      throw new DescriptionInvalidException('Platform description cannot be empty');
     }
 
     if (value.length < 10) {
-      throw new Error('Platform description must be at least 10 characters long');
+      throw new DescriptionInvalidException(
+        'Platform description must be at least 10 characters long',
+      );
     }
 
     if (value.length > 500) {
-      throw new Error('Platform description cannot exceed 500 characters');
+      throw new DescriptionInvalidException('Platform description cannot exceed 500 characters');
     }
 
     if (value.trim().length < 10) {
-      throw new Error('Platform description must contain at least 10 meaningful characters');
+      throw new DescriptionInvalidException(
+        'Platform description must contain at least 10 meaningful characters',
+      );
     }
+  }
+
+  get value(): string {
+    return this.value;
   }
 }

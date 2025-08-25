@@ -1,17 +1,11 @@
-export class IconURL {
-  public readonly value: string;
+import { URLValueObject } from '@common/domain/value-object/compounds/url.vo';
 
+export class IconURL extends URLValueObject {
   constructor(value: string) {
-    if (!value || value.trim().length === 0) {
-      throw new Error('IconURL cannot be empty');
-    }
+    super(value);
+  }
 
-    try {
-      new URL(value);
-    } catch {
-      throw new Error('Invalid URL format for IconURL');
-    }
-
-    this.value = value;
+  get value(): string {
+    return this.value;
   }
 }

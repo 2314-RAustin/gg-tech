@@ -1,11 +1,12 @@
 import { SUPPORTED_COUNTRIES } from '@catalog/domain/constants/general-rules';
+import { CountryNotSupportedException } from '@catalog/domain/platform/exceptions/country-not-supported.exception';
 
-export class Country {
-  public readonly value: string;
+import { StringValueObject } from '@common/domain/value-object/primitives/string-value-object';
 
+export class Country extends StringValueObject {
   constructor(value: string) {
+    super(value);
     this.ensureValidCountry(value);
-    this.value = value;
   }
 
   private ensureValidCountry(value: string): void {
@@ -15,10 +16,14 @@ export class Country {
 
     const trimmedValue = value.trim();
     if (!SUPPORTED_COUNTRIES.includes(trimmedValue)) {
-      throw new Error(
+      throw new CountryNotSupportedException(
         `Country "${trimmedValue}" is not supported. Supported countries: ${SUPPORTED_COUNTRIES.join(', ')}`,
       );
     }
+  }
+
+  public get value(): string {
+    return this._value;
   }
 
   static getSupportedCountries(): readonly string[] {
