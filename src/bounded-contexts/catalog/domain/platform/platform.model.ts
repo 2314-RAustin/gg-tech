@@ -1,10 +1,18 @@
 import {
+  PlatformUpdatedDomainEvent,
+  IPlatformUpdatedPayload,
+} from '@catalog/domain/platform/events/platform-updated.domain-event';
+import {
   ICreatePlatformSchema,
   IPlatformModelSchema,
   IPlatformPrimitivesSchema,
+  IUpdatePlatformSchema,
 } from '@catalog/domain/platform/schemas/platform-primitives.schema';
-import { Title, IconURL, Country } from '@catalog/domain/platform/vos';
+import { Country } from '@catalog/domain/platform/vos/country.vo';
 import { Description } from '@catalog/domain/platform/vos/description.vo';
+import { IconURL } from '@catalog/domain/platform/vos/icon-url.vo';
+import { Status, PlatformStatusEnum } from '@catalog/domain/platform/vos/platform-status.vo';
+import { Title } from '@catalog/domain/platform/vos/title.vo';
 import { AggregateRoot } from '@nestjs/cqrs';
 
 export class Platform extends AggregateRoot {
@@ -52,11 +60,16 @@ export class Platform extends AggregateRoot {
     return this.schema.updatedAt;
   }
 
+  get status(): Status {
+    return this.schema.status;
+  }
+
   get toPrimitives(): IPlatformPrimitivesSchema {
     return {
       id: this.id,
       title: this.title.value,
       iconURL: this.iconURL.value,
+      status: this.status.toString(),
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };
@@ -70,8 +83,48 @@ export class Platform extends AggregateRoot {
       countryOfOrigin: schema.countryOfOrigin ? new Country(schema.countryOfOrigin) : undefined,
       launchDate: schema.launchDate,
       description: schema.description ? new Description(schema.description) : undefined,
+      status: new Status(PlatformStatusEnum.ACTIVE),
       createdAt: new Date(),
       updatedAt: new Date(),
     });
+  }
+
+  public update(updateData: IUpdatePlatformSchema): void {
+    const previousData = {
+      name: this.title.value,
+      description: this.description?.value,
+      status: this.status,
+    };
+
+    // Update the schema with new values
+    if (updateData.name) {
+      this.schema.title = new Title(updateData.name);
+    }
+
+    if (updateData.description) {
+      this.schema.description = updateData.description
+        ? new Description(updateData.description)
+        : undefined;
+    }
+
+    if (updateData.status) {
+      this.schema.status = updateData.status;
+    }
+
+    this.schema.updatedAt = new Date();
+
+    // Create and apply domain event
+    const eventPayload: IPlatformUpdatedPayload = {
+      platformId: this.id,
+      previousName: previousData.name,
+      newName: this.title.value,
+      previousDescription: previousData.description,
+      newDescription: this.description?.value,
+      previousStatus: previousData.status,
+      newStatus: this.status,
+      updatedAt: this.schema.updatedAt,
+    };
+
+    this.apply(new PlatformUpdatedDomainEvent(eventPayload));
   }
 }
