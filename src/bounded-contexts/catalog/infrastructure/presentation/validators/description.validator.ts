@@ -24,7 +24,7 @@ export class IsValidDescriptionConstraint implements ValidatorConstraintInterfac
 
   defaultMessage(args: ValidationArguments): string {
     const value = args.value as unknown;
-    
+
     if (typeof value !== 'string') {
       return 'Description must be a string';
     }
