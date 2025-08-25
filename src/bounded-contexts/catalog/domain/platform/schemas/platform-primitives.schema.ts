@@ -1,4 +1,8 @@
-import { Title, IconURL, Country, Description } from '@catalog/domain/platform/vos';
+import { Country } from '@catalog/domain/platform/vos/country.vo';
+import { Description } from '@catalog/domain/platform/vos/description.vo';
+import { IconURL } from '@catalog/domain/platform/vos/icon-url.vo';
+import { Status } from '@catalog/domain/platform/vos/platform-status.vo';
+import { Title } from '@catalog/domain/platform/vos/title.vo';
 
 export interface IPlatformPrimitivesSchema {
   id: string;
@@ -7,6 +11,7 @@ export interface IPlatformPrimitivesSchema {
   countryOfOrigin?: string;
   launchDate?: Date | string;
   description?: string;
+  status: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,6 +23,7 @@ export interface IPlatformModelSchema {
   countryOfOrigin?: Country;
   launchDate?: Date;
   description?: Description;
+  status: Status;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,4 +35,10 @@ export interface ICreatePlatformSchema {
   countryOfOrigin?: string;
   launchDate?: Date;
   description?: string;
+}
+
+export interface IUpdatePlatformSchema {
+  name?: string;
+  description?: string;
+  status?: Status;
 }
