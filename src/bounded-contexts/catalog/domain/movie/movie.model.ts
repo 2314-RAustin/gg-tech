@@ -1,4 +1,8 @@
-import { IMovieModelSchema, ICreateMovieSchema } from '@catalog/domain/movie/schemas/movie.schema';
+import {
+  IMovieModelSchema,
+  ICreateMovieSchema,
+  IMoviePrimitivesSchema,
+} from '@catalog/domain/movie/schemas/movie.schema';
 import { Title, Slug, ImageURL, DirectorName, Score } from '@catalog/domain/movie/vos';
 
 export class Movie {
@@ -13,7 +17,7 @@ export class Movie {
   }
 
   // Getters
-  get id(): string | undefined {
+  get id(): string {
     return this.schema.id;
   }
 
@@ -40,6 +44,7 @@ export class Movie {
   // Methods
   static create(movie: ICreateMovieSchema): Movie {
     return new Movie({
+      id: movie.id,
       title: new Title(movie.title),
       slug: new Slug(movie.slug),
       imageURL: new ImageURL(movie.imageURL),
@@ -47,6 +52,21 @@ export class Movie {
       score: new Score(movie.score),
       createdAt: new Date(),
       updatedAt: new Date(),
+      platforms: movie.platforms,
     });
+  }
+
+  public toPrimitives(): IMoviePrimitivesSchema {
+    return {
+      id: this.id,
+      title: this.title.value,
+      slug: this.slug.value,
+      imageURL: this.imageURL.value,
+      directorName: this.directorName.value,
+      score: this.score.value,
+      createdAt: this.schema.createdAt,
+      updatedAt: this.schema.updatedAt,
+      platforms: this.schema.platforms.map((platform) => platform.toPrimitives()),
+    };
   }
 }
