@@ -1,7 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, Min, Max } from 'class-validator';
 
-import { OrderTypeEnum } from '@common/infrastructure/dtos/pagination-options/order-type-enum';
+import { OrderTypeEnum } from '@common/domain/order-type-enum';
 
 export class InputPaginationDto {
   @Transform(({ value }: { value: unknown }) =>
