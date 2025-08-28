@@ -35,4 +35,8 @@ export class Status extends EnumValueObject<PlatformStatusEnum> {
   public toString(): string {
     return this._value;
   }
+
+  public get value(): PlatformStatusEnum {
+    return this._value;
+  }
 }
