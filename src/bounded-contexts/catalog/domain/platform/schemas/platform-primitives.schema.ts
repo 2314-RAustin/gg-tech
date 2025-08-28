@@ -1,7 +1,7 @@
 import { Country } from '@catalog/domain/platform/vos/country.vo';
 import { Description } from '@catalog/domain/platform/vos/description.vo';
 import { IconURL } from '@catalog/domain/platform/vos/icon-url.vo';
-import { Status } from '@catalog/domain/platform/vos/platform-status.vo';
+import { PlatformStatusEnum, Status } from '@catalog/domain/platform/vos/platform-status.vo';
 import { Title } from '@catalog/domain/platform/vos/title.vo';
 
 export interface IPlatformPrimitivesSchema {
@@ -40,5 +40,5 @@ export interface ICreatePlatformSchema {
 export interface IUpdatePlatformSchema {
   name?: string;
   description?: string;
-  status?: Status;
+  status?: PlatformStatusEnum;
 }
