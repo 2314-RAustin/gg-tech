@@ -1,5 +1,14 @@
+import { IMovieFilters } from '@catalog/application/use-cases/queries/movie/paginate/paginate-movies.query';
+import { ListMovie } from '@catalog/domain/movie/list-movie.model';
 import { Movie } from '@catalog/domain/movie/movie.model';
 
-export interface IMovieContract {
+export interface IMovieRepository {
   persist(movie: Movie): Promise<Movie>;
+  paginate(
+    page?: number,
+    limit?: number,
+    orderBy?: string,
+    orderType?: 'ASC' | 'DESC',
+    filters?: IMovieFilters,
+  ): Promise<ListMovie>;
 }
