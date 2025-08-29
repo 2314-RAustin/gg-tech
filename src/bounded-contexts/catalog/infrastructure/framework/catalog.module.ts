@@ -1,10 +1,12 @@
-import { CreateMovieHandler } from '@catalog/application/use-cases/command/movie/create-movie.use-case';
+import { CreateMovieUseCase } from '@catalog/application/use-cases/command/movie/create/create-movie.use-case';
 import { CreatePlatformUseCase } from '@catalog/application/use-cases/command/platform/create/create-platform.use-case';
 import { PaginateMoviesUseCase } from '@catalog/application/use-cases/queries/movie/paginate/paginate-movies.use-case';
 import { MOVIE_REPOSITORY, PLATFORM_REPOSITORY } from '@catalog/domain/constants/injection-tokens';
+import { MovieService } from '@catalog/domain/movie/movie.service';
 import { PlatformService } from '@catalog/domain/platform/platform.service';
 import { InMemoryMovieRepository } from '@catalog/infrastructure/persistence/repositories/in-memory-movie.repository';
 import { InMemoryPlatformRepository } from '@catalog/infrastructure/persistence/repositories/in-memory-platform.repository';
+import { CreateMovieController } from '@catalog/infrastructure/presentation/http/controllers/movie/create/create-movie.controller';
 import { PaginateMovieController } from '@catalog/infrastructure/presentation/http/controllers/movie/paginate/paginate-movie.controller';
 import { PlatformController } from '@catalog/infrastructure/presentation/http/controllers/platform/create/create-platform.controller';
 import { Module } from '@nestjs/common';
@@ -12,13 +14,13 @@ import { CqrsModule } from '@nestjs/cqrs';
 
 import { IdsModule } from '@common/infrastructure/ids';
 
-const CommandUseCases = [CreateMovieHandler, CreatePlatformUseCase];
+const CommandUseCases = [CreateMovieUseCase, CreatePlatformUseCase];
 const QueryUseCases = [PaginateMoviesUseCase];
-const DomainService = [PlatformService];
+const DomainServices = [PlatformService, MovieService];
 
 @Module({
   imports: [CqrsModule, IdsModule],
-  controllers: [PaginateMovieController, PlatformController],
+  controllers: [CreateMovieController, PaginateMovieController, PlatformController],
   providers: [
     {
       provide: MOVIE_REPOSITORY,
@@ -30,7 +32,7 @@ const DomainService = [PlatformService];
     },
     ...CommandUseCases,
     ...QueryUseCases,
-    ...DomainService,
+    ...DomainServices,
   ],
 })
 export class CatalogModule {}
