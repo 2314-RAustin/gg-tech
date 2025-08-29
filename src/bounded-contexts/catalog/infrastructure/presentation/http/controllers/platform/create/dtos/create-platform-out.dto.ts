@@ -8,7 +8,7 @@ export class CreatePlatformOutDto {
   public readonly updatedAt: Date;
 
   constructor(platform: Platform) {
-    const primitives = platform.toPrimitives;
+    const primitives = platform.toPrimitives();
 
     this.id = primitives.id;
     this.title = primitives.title;
