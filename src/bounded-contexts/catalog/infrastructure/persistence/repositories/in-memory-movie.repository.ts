@@ -13,6 +13,16 @@ export class InMemoryMovieRepository implements IMovieRepository {
     return Promise.resolve(movie);
   }
 
+  async findByTitle(title: string): Promise<Movie | null> {
+    const movie = this.movies.find((m) => m.title.value.toLowerCase() === title.toLowerCase());
+    return Promise.resolve(movie || null);
+  }
+
+  async findById(id: string): Promise<Movie | null> {
+    const movie = this.movies.find((m) => m.id === id);
+    return Promise.resolve(movie || null);
+  }
+
   async paginate(
     page: number = 1,
     limit: number = 10,
