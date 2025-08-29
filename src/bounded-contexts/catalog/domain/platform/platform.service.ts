@@ -6,7 +6,7 @@ import {
   ICreatePlatformSchema,
   IUpdatePlatformSchema,
 } from '@catalog/domain/platform/schemas/platform-primitives.schema';
-import { PlatformStatus, PlatformStatusEnum } from '@catalog/domain/platform/vos';
+import { PlatformStatusEnum } from '@catalog/domain/platform/vos/platform-status.vo';
 
 export class PlatformService {
   public create(schema: ICreatePlatformSchema): Platform {
@@ -32,31 +32,36 @@ export class PlatformService {
 
   public ensureTitleIsUniqueForUpdate(
     title: string,
-    currentPlatformId: string,
+    platformId: string,
     platformFound: Platform | null,
   ): void {
-    if (platformFound && platformFound.id !== currentPlatformId) {
-      throw new TitleAlreadyExistsException('Platform with this title already exists');
+    if (platformFound && platformFound.id === platformId) {
+      return;
     }
+
+    throw new TitleAlreadyExistsException(
+      `Another platform with this title ${title} already exists`,
+    );
   }
 
   public ensurePlatformExists(platform: Platform | null, platformId: string): Platform {
     if (!platform) {
       throw new PlatformNotFoundException(platformId);
     }
+
     return platform;
   }
 
   public ensureCanDeactivate(
     updateData: IUpdatePlatformSchema,
-    currentStatus: PlatformStatus | undefined,
+    currentStatus: PlatformStatusEnum | undefined,
     hasActiveUsers: boolean,
     platformId: string,
   ): void {
     if (
       updateData.status &&
-      updateData.status === PlatformStatusEnum.INACTIVE.toString() &&
-      currentStatus?.isActive() &&
+      updateData.status === PlatformStatusEnum.INACTIVE &&
+      currentStatus === PlatformStatusEnum.ACTIVE &&
       hasActiveUsers
     ) {
       throw new PlatformHasActiveUsersException(platformId);

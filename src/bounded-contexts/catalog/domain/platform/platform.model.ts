@@ -64,7 +64,7 @@ export class Platform extends AggregateRoot {
     return this.schema.status;
   }
 
-  get toPrimitives(): IPlatformPrimitivesSchema {
+  public toPrimitives(): IPlatformPrimitivesSchema {
     return {
       id: this.id,
       title: this.title.value,
@@ -108,7 +108,7 @@ export class Platform extends AggregateRoot {
     }
 
     if (updateData.status) {
-      this.schema.status = updateData.status;
+      this.schema.status = new Status(updateData.status);
     }
 
     this.schema.updatedAt = new Date();
