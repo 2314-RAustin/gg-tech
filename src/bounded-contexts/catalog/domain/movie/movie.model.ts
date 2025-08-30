@@ -1,18 +1,18 @@
+import { InvalidMovieSchemaException } from '@catalog/domain/movie/exceptions/invalid-movie-schema.exception';
+import { MovieRequiresPlatformsException } from '@catalog/domain/movie/exceptions/movie-requires-platforms.exception';
 import {
   IMovieModelSchema,
   ICreateMovieSchema,
   IMoviePrimitivesSchema,
 } from '@catalog/domain/movie/schemas/movie.schema';
-import {
-  Title,
-  Slug,
-  ImageURL,
-  DirectorName,
-  Score,
-  Genre,
-  Duration,
-  ReleaseDate,
-} from '@catalog/domain/movie/vos';
+import { DirectorName } from '@catalog/domain/movie/vos/director-name.vo';
+import { Duration } from '@catalog/domain/movie/vos/duration.vo';
+import { Genre } from '@catalog/domain/movie/vos/genre.vo';
+import { ImageURL } from '@catalog/domain/movie/vos/image-url.vo';
+import { ReleaseDate } from '@catalog/domain/movie/vos/release-date.vo';
+import { Score } from '@catalog/domain/movie/vos/score.vo';
+import { Slug } from '@catalog/domain/movie/vos/slug.vo';
+import { Title } from '@catalog/domain/movie/vos/title.vo';
 import { Platform } from '@catalog/domain/platform/platform.model';
 
 export class Movie {
@@ -20,10 +20,10 @@ export class Movie {
 
   constructor(schema: IMovieModelSchema) {
     if (!schema || typeof schema !== 'object') {
-      throw new Error('Invalid MovieModelSchema');
+      throw new InvalidMovieSchemaException('Invalid MovieModelSchema provided');
     }
 
-    this.schema = schema;
+    this.hydrate(schema);
   }
 
   // Getters
@@ -108,5 +108,25 @@ export class Movie {
       updatedAt: this.schema.updatedAt,
       platforms: this.schema.platforms.map((platform) => platform.toPrimitives()),
     };
+  }
+
+  private hydrate(schema: IMovieModelSchema): void {
+    this.schema.id = schema.id;
+    this.schema.title = schema.title;
+    this.schema.slug = schema.slug;
+    this.schema.imageURL = schema.imageURL;
+    this.schema.directorName = schema.directorName;
+    this.schema.score = schema.score;
+    this.schema.genre = schema.genre;
+    this.schema.duration = schema.duration;
+    this.schema.releaseDate = schema.releaseDate;
+    this.schema.createdAt = schema.createdAt;
+    this.schema.updatedAt = schema.updatedAt;
+
+    if (schema.platforms.length === 0) {
+      throw new MovieRequiresPlatformsException(
+        'A movie must be associated with at least one platform to be created',
+      );
+    }
   }
 }
