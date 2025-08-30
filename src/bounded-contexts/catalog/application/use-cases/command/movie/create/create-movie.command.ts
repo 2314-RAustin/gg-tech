@@ -10,7 +10,7 @@ export class CreateMovieCommand implements ICommand {
     public readonly score: number,
     public readonly genre: GenreType,
     public readonly releaseDate: Date,
+    public readonly platformIds: string[],
     public readonly duration?: number,
-    public readonly platformIds?: string[],
   ) {}
 }
