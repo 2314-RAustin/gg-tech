@@ -1,14 +1,11 @@
-import {
-  Title,
-  Score,
-  Slug,
-  DirectorName,
-  ImageURL,
-  Genre,
-  Duration,
-  ReleaseDate,
-} from '@catalog/domain/movie/vos';
-import { GenreType } from '@catalog/domain/movie/vos/genre.vo';
+import { DirectorName } from '@catalog/domain/movie/vos/director-name.vo';
+import { Duration } from '@catalog/domain/movie/vos/duration.vo';
+import { Genre, GenreType } from '@catalog/domain/movie/vos/genre.vo';
+import { ImageURL } from '@catalog/domain/movie/vos/image-url.vo';
+import { ReleaseDate } from '@catalog/domain/movie/vos/release-date.vo';
+import { Score } from '@catalog/domain/movie/vos/score.vo';
+import { Slug } from '@catalog/domain/movie/vos/slug.vo';
+import { Title } from '@catalog/domain/movie/vos/title.vo';
 import { Platform } from '@catalog/domain/platform/platform.model';
 import { IPlatformPrimitivesSchema } from '@catalog/domain/platform/schemas/platform-primitives.schema';
 
