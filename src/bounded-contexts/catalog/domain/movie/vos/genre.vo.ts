@@ -1,4 +1,5 @@
-import ValidationDomainException from '@common/domain/exceptions/validation.exception';
+import { InvalidGenreException } from '@catalog/domain/movie/exceptions/invalid-genre.exception';
+
 import { EnumValueObject } from '@common/domain/value-object/primitives/enum-value-object';
 
 export const SUPPORTED_GENRES = [
@@ -36,8 +37,7 @@ export class Genre extends EnumValueObject<GenreType> {
   }
 
   protected throwErrorForInvalidValue(value: GenreType): void {
-    throw new ValidationDomainException(
-      'InvalidGenre',
+    throw new InvalidGenreException(
       `The genre <${String(value)}> is not supported. Supported genres: ${SUPPORTED_GENRES.join(', ')}`,
     );
   }

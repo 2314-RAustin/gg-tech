@@ -1,14 +1,20 @@
-export class Title {
-  public readonly value: string;
+import { InvalidTitleException } from '@catalog/domain/movie/exceptions/invalid-title.exception';
 
+import { StringValueObject } from '@common/domain/value-object/primitives/string-value-object';
+
+export class Title extends StringValueObject {
   constructor(value: string) {
+    super(value);
     this.ensureValidTitle(value);
-    this.value = value;
+  }
+
+  get value(): string {
+    return this._value;
   }
 
   private ensureValidTitle(value: string): void {
     if (!value || value.length < 2 || value.length > 100) {
-      throw new Error(
+      throw new InvalidTitleException(
         'The title of the movie must be between 2 and 100 characters.',
       );
     }

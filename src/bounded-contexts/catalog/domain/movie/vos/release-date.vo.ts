@@ -1,4 +1,5 @@
-import ValidationDomainException from '@common/domain/exceptions/validation.exception';
+import { InvalidReleaseDateException } from '@catalog/domain/movie/exceptions/invalid-release-date.exception';
+
 import { DateValueObject } from '@common/domain/value-object/primitives/date-value-object';
 
 export class ReleaseDate extends DateValueObject {
@@ -17,8 +18,7 @@ export class ReleaseDate extends DateValueObject {
     oneYearFromNow.setFullYear(now.getFullYear() + 1);
 
     if (value > oneYearFromNow) {
-      throw new ValidationDomainException(
-        'InvalidReleaseDate',
+      throw new InvalidReleaseDateException(
         `Release date cannot be more than 1 year in the future. Current date: ${now.toISOString()}, provided date: ${value.toISOString()}`,
       );
     }
@@ -26,8 +26,7 @@ export class ReleaseDate extends DateValueObject {
     // Optional: ensure it's not too far in the past (e.g., before cinema was invented)
     const earliestValidDate = new Date('1888-01-01'); // First known movie was made around 1888
     if (value < earliestValidDate) {
-      throw new ValidationDomainException(
-        'InvalidReleaseDate',
+      throw new InvalidReleaseDateException(
         `Release date cannot be before ${earliestValidDate.toISOString()}`,
       );
     }
