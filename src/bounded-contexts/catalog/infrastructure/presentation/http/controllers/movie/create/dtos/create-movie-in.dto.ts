@@ -48,8 +48,7 @@ export class CreateMovieDto {
   @Max(600)
   duration?: number;
 
-  @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  platformIds?: string[];
+  platformIds: string[];
 }
