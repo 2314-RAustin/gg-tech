@@ -20,8 +20,8 @@ export class CreateMovieController {
         createMovieDto.score,
         createMovieDto.genre,
         new Date(createMovieDto.releaseDate),
-        createMovieDto.duration,
         createMovieDto.platformIds,
+        createMovieDto.duration,
       ),
     );
 
