@@ -2,33 +2,76 @@ import { InvalidReleaseDateException } from '@catalog/domain/movie/exceptions/in
 
 import { DateValueObject } from '@common/domain/value-object/primitives/date-value-object';
 
+export const EARLIEST_CINEMA_YEAR = 1888; // First known movie was made around 1888
+export const MAX_FUTURE_YEARS = 2; // Maximum years into the future allowed
+
+// Business rules for movie release dates
 export class ReleaseDate extends DateValueObject {
   constructor(value: Date) {
     super(value);
-    this.ensureIsValidReleaseDate(value);
+    this.ensureValidReleaseDate(value);
   }
 
   get value(): Date {
     return this._value;
   }
 
-  private ensureIsValidReleaseDate(value: Date): void {
-    const now = new Date();
-    const oneYearFromNow = new Date();
-    oneYearFromNow.setFullYear(now.getFullYear() + 1);
+  private ensureValidReleaseDate(value: Date): void {
+    this.ensureIsRequired(value);
+    this.ensureIsValidDate(value);
+    this.ensureNotTooFarInPast(value);
+    this.ensureNotTooFarInFuture(value);
+  }
 
-    if (value > oneYearFromNow) {
-      throw new InvalidReleaseDateException(
-        `Release date cannot be more than 1 year in the future. Current date: ${now.toISOString()}, provided date: ${value.toISOString()}`,
-      );
+  private ensureIsRequired(value: Date): void {
+    if (!value) {
+      throw new InvalidReleaseDateException('The movie release date is required.');
     }
+  }
 
-    // Optional: ensure it's not too far in the past (e.g., before cinema was invented)
-    const earliestValidDate = new Date('1888-01-01'); // First known movie was made around 1888
+  private ensureIsValidDate(value: Date): void {
+    if (!(value instanceof Date) || isNaN(value.getTime())) {
+      throw new InvalidReleaseDateException('The movie release date must be a valid date.');
+    }
+  }
+
+  private ensureNotTooFarInPast(value: Date): void {
+    const earliestValidDate = new Date(`${EARLIEST_CINEMA_YEAR}-01-01`);
+
     if (value < earliestValidDate) {
       throw new InvalidReleaseDateException(
-        `Release date cannot be before ${earliestValidDate.toISOString()}`,
+        `The movie release date cannot be before ${EARLIEST_CINEMA_YEAR} (the birth of cinema).`,
       );
     }
+  }
+
+  private ensureNotTooFarInFuture(value: Date): void {
+    const now = new Date();
+    const maxFutureDate = new Date();
+    maxFutureDate.setFullYear(now.getFullYear() + MAX_FUTURE_YEARS);
+
+    if (value > maxFutureDate) {
+      throw new InvalidReleaseDateException(
+        `The movie release date cannot be more than ${MAX_FUTURE_YEARS} years in the future.`,
+      );
+    }
+  }
+
+  // Helper methods for business logic
+  public isInPast(): boolean {
+    return this._value < new Date();
+  }
+
+  public isInFuture(): boolean {
+    return this._value > new Date();
+  }
+
+  public isFromCurrentYear(): boolean {
+    const currentYear = new Date().getFullYear();
+    return this._value.getFullYear() === currentYear;
+  }
+
+  public getYear(): number {
+    return this._value.getFullYear();
   }
 }
