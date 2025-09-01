@@ -1,5 +1,6 @@
 import { SUPPORTED_GENRES, GenreType } from '@catalog/domain/movie/vos/genre.vo';
 import {
+  ArrayNotEmpty,
   IsArray,
   IsIn,
   IsISO8601,
@@ -49,6 +50,7 @@ export class CreateMovieDto {
   duration?: number;
 
   @IsArray()
+  @ArrayNotEmpty()
   @IsString({ each: true })
   platformIds: string[];
 }
