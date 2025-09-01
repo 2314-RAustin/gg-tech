@@ -5,7 +5,7 @@ import { CreateMovieOutDto } from '@catalog/infrastructure/presentation/http/con
 import { Body, Controller, Post } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 
-@Controller('movies')
+@Controller('catalog/movies')
 export class CreateMovieController {
   constructor(private readonly commandBus: CommandBus) {}
 
