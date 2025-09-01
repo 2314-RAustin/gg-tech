@@ -10,20 +10,13 @@ export class CreateMovieController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Post()
-  async create(@Body() createMovieDto: CreateMovieDto): Promise<CreateMovieOutDto> {
-    const movie = await this.commandBus.execute<CreateMovieCommand, Movie>(
-      new CreateMovieCommand(
-        createMovieDto.title,
-        createMovieDto.slug,
-        createMovieDto.directorName,
-        createMovieDto.imageURL,
-        createMovieDto.score,
-        createMovieDto.genre,
-        new Date(createMovieDto.releaseDate),
-        createMovieDto.platformIds,
-        createMovieDto.duration,
-      ),
-    );
+  async create(@Body() dto: CreateMovieDto): Promise<CreateMovieOutDto> {
+    const command = new CreateMovieCommand({
+      ...dto,
+      releaseDate: new Date(dto.releaseDate),
+    });
+
+    const movie = await this.commandBus.execute<CreateMovieCommand, Movie>(command);
 
     return new CreateMovieOutDto(movie);
   }
