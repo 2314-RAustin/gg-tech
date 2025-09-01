@@ -31,6 +31,6 @@ export class Description extends StringValueObject {
   }
 
   get value(): string {
-    return this.value;
+    return this._value;
   }
 }

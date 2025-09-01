@@ -15,6 +15,6 @@ export class Title extends StringValueObject {
   }
 
   get value(): string {
-    return this.value;
+    return this._value;
   }
 }

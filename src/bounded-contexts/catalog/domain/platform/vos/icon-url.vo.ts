@@ -6,6 +6,6 @@ export class IconURL extends URLValueObject {
   }
 
   get value(): string {
-    return this.value;
+    return this._value;
   }
 }
