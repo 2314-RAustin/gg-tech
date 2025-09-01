@@ -16,7 +16,7 @@ import { Title } from '@catalog/domain/movie/vos/title.vo';
 import { Platform } from '@catalog/domain/platform/platform.model';
 
 export class Movie {
-  public readonly schema: IMovieModelSchema;
+  public readonly schema: IMovieModelSchema = {} as IMovieModelSchema;
 
   constructor(schema: IMovieModelSchema) {
     if (!schema || typeof schema !== 'object') {
@@ -122,6 +122,7 @@ export class Movie {
     this.schema.releaseDate = schema.releaseDate;
     this.schema.createdAt = schema.createdAt;
     this.schema.updatedAt = schema.updatedAt;
+    this.schema.platforms = schema.platforms;
 
     if (schema.platforms.length === 0) {
       throw new MovieRequiresPlatformsException(
