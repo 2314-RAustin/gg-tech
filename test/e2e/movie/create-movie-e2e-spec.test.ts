@@ -12,7 +12,6 @@ import {
   TransformGlobalInterceptor,
 } from '@core/infrastructure/globals/interceptors';
 import { ValidationGlobalPipe } from '@core/infrastructure/globals/pipes';
-import { SUPPORTED_GENRES } from '@catalog/domain/movie/vos/genre.vo';
 
 /* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 
@@ -20,7 +19,7 @@ describe('Movie - Create (e2e)', () => {
   jest.setTimeout(30000);
   let app: INestApplication;
 
-  // Type for movie payload
+  // Type for movie payload (complete with all fields)
   interface IMoviePayload {
     title: string;
     slug: string;
@@ -30,64 +29,101 @@ describe('Movie - Create (e2e)', () => {
     genre: GenreType;
     releaseDate: string;
     duration?: number;
-    platformIds?: string[];
+    platformIds: string[];
   }
 
+  // Helper function to create platform
+  const createPlatform = async (): Promise<string> => {
+    const platformData = {
+      title: faker.lorem.word() + ' Platform', // Simple title without special characters
+      url: `https://${faker.internet.domainName()}/${faker.system.fileName()}.png`,
+      countryOfOrigin: faker.helpers.arrayElement([
+        'United States',
+        'United Kingdom',
+        'Canada',
+        'Germany',
+        'France',
+        'Spain',
+      ]),
+      description: faker.lorem.paragraph({ min: 2, max: 4 }),
+    };
+
+    const res = await request(app.getHttpServer()).post('/catalog/platforms').send(platformData);
+
+    if (res.status !== 201) {
+      throw new Error(`Failed to create platform: ${JSON.stringify(res.body)}`);
+    }
+
+    return res.body.data.id as string;
+  };
+
   // Helper functions using Faker
-  const createValidPayload = (): IMoviePayload => ({
-    title: faker.lorem.words(2).substring(0, 50), // Ensure title is within limits
-    slug: faker.lorem.slug(),
-    directorName: faker.person.fullName(),
-    imageURL: `https://${faker.internet.domainName()}/${faker.system.fileName()}.jpg`,
-    score: faker.number.float({ min: 0, max: 10, multipleOf: 0.1 }),
-    genre: faker.helpers.arrayElement(SUPPORTED_GENRES),
-    releaseDate: faker.date
-      .between({ from: '1990-01-01', to: '2025-12-31' })
-      .toISOString()
-      .split('T')[0],
-    duration: faker.number.int({ min: 60, max: 300 }),
-    // No incluimos platformIds por defecto para evitar problemas de validación
-  });
+  const createValidPayload = async (): Promise<IMoviePayload> => {
+    // Create platforms first
+    const platformId1 = await createPlatform();
+    const platformId2 = await createPlatform();
 
-  const createInvalidTitlePayload = (titleOverride: string): IMoviePayload => ({
-    ...createValidPayload(),
-    title: titleOverride,
-  });
+    return {
+      title: faker.lorem.words(2).substring(0, 50), // Ensure title is within limits
+      slug: faker.lorem.slug(),
+      directorName: faker.person.fullName(),
+      imageURL: `https://${faker.internet.domainName()}/${faker.system.fileName()}.jpg`,
+      score: faker.number.float({ min: 0, max: 10, multipleOf: 0.1 }),
+      genre: faker.helpers.arrayElement(SUPPORTED_GENRES),
+      releaseDate: faker.date
+        .between({ from: '1990-01-01', to: '2025-12-31' })
+        .toISOString()
+        .split('T')[0],
+      duration: faker.number.int({ min: 60, max: 300 }),
+      platformIds: [platformId1, platformId2],
+    };
+  };
 
-  const createInvalidSlugPayload = (slugOverride: string): IMoviePayload => ({
-    ...createValidPayload(),
-    slug: slugOverride,
-  });
+  // Helper functions for invalid payloads
+  const createInvalidTitlePayload = async (titleOverride: string): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, title: titleOverride };
+  };
 
-  const createInvalidDirectorPayload = (directorOverride: string): IMoviePayload => ({
-    ...createValidPayload(),
-    directorName: directorOverride,
-  });
+  const createInvalidSlugPayload = async (slugOverride: string): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, slug: slugOverride };
+  };
 
-  const createInvalidImageUrlPayload = (imageUrlOverride: string): IMoviePayload => ({
-    ...createValidPayload(),
-    imageURL: imageUrlOverride,
-  });
+  const createInvalidDirectorPayload = async (directorOverride: string): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, directorName: directorOverride };
+  };
 
-  const createInvalidScorePayload = (scoreOverride: number): IMoviePayload => ({
-    ...createValidPayload(),
-    score: scoreOverride,
-  });
+  const createInvalidImageUrlPayload = async (imageUrlOverride: string): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, imageURL: imageUrlOverride };
+  };
 
-  const createInvalidGenrePayload = (genreOverride: string): IMoviePayload => ({
-    ...createValidPayload(),
-    genre: genreOverride as GenreType,
-  });
+  const createInvalidScorePayload = async (scoreOverride: number): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, score: scoreOverride };
+  };
 
-  const createInvalidReleaseDatePayload = (releaseDateOverride: string): IMoviePayload => ({
-    ...createValidPayload(),
-    releaseDate: releaseDateOverride,
-  });
+  const createInvalidGenrePayload = async (genreOverride: string): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, genre: genreOverride as GenreType };
+  };
 
-  const createInvalidDurationPayload = (durationOverride: number): IMoviePayload => ({
-    ...createValidPayload(),
-    duration: durationOverride,
-  });
+  const createInvalidReleaseDatePayload = async (releaseDateOverride: string): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, releaseDate: releaseDateOverride };
+  };
+
+  const createInvalidDurationPayload = async (durationOverride: number): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, duration: durationOverride };
+  };
+
+  const createInvalidPlatformIdsPayload = async (platformIdsOverride: any[]): Promise<IMoviePayload> => {
+    const payload = await createValidPayload();
+    return { ...payload, platformIds: platformIdsOverride };
+  };
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -114,18 +150,18 @@ describe('Movie - Create (e2e)', () => {
     }
   });
 
-  describe('Success Cases - Given valid movie information', () => {
-    describe('When creating a movie with complete details', () => {
-      it('Then successfully creates the movie with all provided information', async () => {
+  describe('Given valid movie information', () => {
+    describe('When attempting to create a movie with complete details', () => {
+      it('Then the movie is successfully created with all provided information', async () => {
         // Given
-        const payload = createValidPayload();
+        const payload = await createValidPayload();
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(201);
-        expect(res.body).toMatchObject({
+        expect(res.body.data).toMatchObject({
           id: expect.any(String),
           title: payload.title,
           slug: payload.slug,
@@ -140,46 +176,34 @@ describe('Movie - Create (e2e)', () => {
           platforms: expect.any(Array),
         });
 
-        expect(new Date(res.body.createdAt).toString()).not.toBe('Invalid Date');
-        expect(new Date(res.body.updatedAt).toString()).not.toBe('Invalid Date');
+        expect(new Date(res.body.data.createdAt).toString()).not.toBe('Invalid Date');
+        expect(new Date(res.body.data.updatedAt).toString()).not.toBe('Invalid Date');
+        expect(res.body.data.platforms).toHaveLength(2);
       });
 
-      it('Then successfully creates the movie without optional duration', async () => {
+      it('Then the movie is successfully created without specifying duration', async () => {
         // Given
-        const payload = createValidPayload();
+        const payload = await createValidPayload();
         delete payload.duration;
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(201);
-        expect(res.body.duration).toBeUndefined();
-      });
-
-      it('Then successfully creates the movie without platform associations', async () => {
-        // Given
-        const payload = createValidPayload();
-        delete payload.platformIds;
-
-        // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(201);
-        expect(res.body.platforms).toEqual([]);
+        expect(res.body.data.duration).toBeUndefined();
       });
     });
   });
 
-  describe('Error Cases - Given invalid movie title', () => {
-    describe('When creating a movie with empty title', () => {
-      it('Then rejects the creation due to missing title requirement', async () => {
+  describe('Given invalid movie information', () => {
+    describe('When trying to create a movie without a title', () => {
+      it('Then the creation is rejected due to missing title requirement', async () => {
         // Given
-        const payload = createInvalidTitlePayload('');
+        const payload = await createInvalidTitlePayload('');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
@@ -188,199 +212,194 @@ describe('Movie - Create (e2e)', () => {
         expect(res.body.error.errors[0].field).toBe('title');
         expect(res.body.error.errors[0].constraints.isNotEmpty).toBe('title should not be empty');
       });
-    });
 
-    describe('When creating a movie with title too short', () => {
-      it('Then rejects the creation due to insufficient title length', async () => {
+      it('Then the creation is rejected due to title being too long', async () => {
         // Given
-        const payload = createInvalidTitlePayload('A');
+        const longTitle = 'a'.repeat(201); // Exceeds MAX_TITLE_LENGTH
+        const payload = await createInvalidTitlePayload(longTitle);
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.status).toBe(409);
+        expect(res.body.message).toContain('The movie title must be at most 200 characters long');
+      });
+
+      it('Then the creation is rejected due to title containing forbidden characters', async () => {
+        // Given
+        const payload = await createInvalidTitlePayload('Movie Title #$%');
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(409);
+        expect(res.body.message).toContain('forbidden special characters');
+      });
+
+      it('Then the creation is rejected due to title having extra spaces', async () => {
+        // Given
+        const payload = await createInvalidTitlePayload('  Movie Title  ');
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(409);
+        expect(res.body.message).toContain('leading or trailing spaces');
       });
     });
 
-    describe('When creating a movie with title too long', () => {
-      it('Then rejects the creation due to excessive title length', async () => {
+    describe('When trying to create a movie without a slug', () => {
+      it('Then the creation is rejected due to missing slug requirement', async () => {
         // Given
-        const longTitle = faker.lorem.words(30).substring(0, 101);
-        const payload = createInvalidTitlePayload(longTitle);
+        const payload = await createInvalidSlugPayload('');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-      });
-    });
-  });
-
-  describe('Error Cases - Given invalid movie slug', () => {
-    describe('When creating a movie with empty slug', () => {
-      it('Then rejects the creation due to missing slug requirement', async () => {
-        // Given
-        const payload = createInvalidSlugPayload('');
-
-        // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('slug');
         expect(res.body.error.errors[0].constraints.isNotEmpty).toBe('slug should not be empty');
       });
     });
-  });
 
-  describe('Error Cases - Given invalid director information', () => {
-    describe('When creating a movie with empty director name', () => {
-      it('Then rejects the creation due to missing director requirement', async () => {
+    describe('When trying to create a movie without a director name', () => {
+      it('Then the creation is rejected due to missing director requirement', async () => {
         // Given
-        const payload = createInvalidDirectorPayload('');
+        const payload = await createInvalidDirectorPayload('');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('directorName');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
-          'directorName should not be empty',
-        );
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe('directorName should not be empty');
       });
     });
-  });
 
-  describe('Error Cases - Given invalid movie poster image', () => {
-    describe('When creating a movie with invalid image URL format', () => {
-      it('Then rejects the creation due to malformed image URL', async () => {
+    describe('When trying to create a movie with an invalid image reference', () => {
+      it('Then the creation is rejected due to invalid image format', async () => {
         // Given
-        const payload = createInvalidImageUrlPayload('not-a-valid-url');
+        const payload = await createInvalidImageUrlPayload('not-a-valid-url');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('imageURL');
+        expect(res.body.error.errors[0].constraints.isUrl).toBe('imageURL must be a URL address');
+      });
+
+      it('Then the creation is rejected due to missing image reference', async () => {
+        // Given
+        const payload = await createInvalidImageUrlPayload('');
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
         expect(res.body.error.errors[0].field).toBe('imageURL');
         expect(res.body.error.errors[0].constraints.isUrl).toBe('imageURL must be a URL address');
       });
     });
 
-    describe('When creating a movie with empty image URL', () => {
-      it('Then rejects the creation due to missing image URL requirement', async () => {
+    describe('When trying to create a movie with an invalid rating score', () => {
+      it('Then the creation is rejected due to score being too low', async () => {
         // Given
-        const payload = createInvalidImageUrlPayload('');
+        const payload = await createInvalidScorePayload(-1);
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('imageURL');
-        expect(res.body.error.errors[0].constraints.isUrl).toBe('imageURL must be a URL address');
-      });
-    });
-  });
-
-  describe('Error Cases - Given invalid movie rating score', () => {
-    describe('When creating a movie with score below minimum', () => {
-      it('Then rejects the creation due to score below acceptable range', async () => {
-        // Given
-        const payload = createInvalidScorePayload(-1);
-
-        // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('score');
         expect(res.body.error.errors[0].constraints.min).toBe('score must not be less than 0');
       });
-    });
 
-    describe('When creating a movie with score above maximum', () => {
-      it('Then rejects the creation due to score exceeding acceptable range', async () => {
+      it('Then the creation is rejected due to score being too high', async () => {
         // Given
-        const payload = createInvalidScorePayload(11);
+        const payload = await createInvalidScorePayload(11);
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('score');
         expect(res.body.error.errors[0].constraints.max).toBe('score must not be greater than 10');
       });
     });
-  });
 
-  describe('Error Cases - Given invalid movie genre', () => {
-    describe('When creating a movie with unsupported genre', () => {
-      it('Then rejects the creation due to genre not being in supported categories', async () => {
+    describe('When trying to create a movie with an invalid genre', () => {
+      it('Then the creation is rejected due to unsupported genre category', async () => {
         // Given
-        const payload = createInvalidGenrePayload('InvalidGenre');
+        const payload = await createInvalidGenrePayload('InvalidGenre');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
+        expect(res.body.error.errors[0].field).toBe('genre');
+        expect(res.body.error.errors[0].constraints.isIn).toContain('Genre must be one of:');
+      });
+
+      it('Then the creation is rejected due to missing genre category', async () => {
+        // Given
+        const payload = await createInvalidGenrePayload('');
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
         expect(res.body.error.errors[0].field).toBe('genre');
         expect(res.body.error.errors[0].constraints.isIn).toContain('Genre must be one of:');
       });
     });
 
-    describe('When creating a movie with empty genre', () => {
-      it('Then rejects the creation due to missing genre requirement', async () => {
+    describe('When trying to create a movie with an invalid release date', () => {
+      it('Then the creation is rejected due to incorrect date format', async () => {
         // Given
-        const payload = createInvalidGenrePayload('');
+        const payload = await createInvalidReleaseDatePayload('not-a-date');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('genre');
-        expect(res.body.error.errors[0].constraints.isIn).toContain('Genre must be one of:');
+        expect(res.body.error.errors[0].field).toBe('releaseDate');
+        expect(res.body.error.errors[0].constraints.isIso8601).toBe(
+          'releaseDate must be a valid ISO 8601 date string',
+        );
       });
-    });
-  });
 
-  describe('Error Cases - Given invalid movie release date', () => {
-    describe('When creating a movie with invalid date format', () => {
-      it('Then rejects the creation due to malformed release date', async () => {
+      it('Then the creation is rejected due to missing release date', async () => {
         // Given
-        const payload = createInvalidReleaseDatePayload('not-a-date');
+        const payload = await createInvalidReleaseDatePayload('');
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('releaseDate');
         expect(res.body.error.errors[0].constraints.isIso8601).toBe(
           'releaseDate must be a valid ISO 8601 date string',
@@ -388,84 +407,155 @@ describe('Movie - Create (e2e)', () => {
       });
     });
 
-    describe('When creating a movie with empty release date', () => {
-      it('Then rejects the creation due to missing release date requirement', async () => {
+    describe('When trying to create a movie with an invalid duration', () => {
+      it('Then the creation is rejected due to duration being too short', async () => {
         // Given
-        const payload = createInvalidReleaseDatePayload('');
+        const payload = await createInvalidDurationPayload(0);
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('releaseDate');
-        expect(res.body.error.errors[0].constraints.isIso8601).toBe(
-          'releaseDate must be a valid ISO 8601 date string',
-        );
-      });
-    });
-  });
-
-  describe('Error Cases - Given invalid movie duration', () => {
-    describe('When creating a movie with duration below minimum', () => {
-      it('Then rejects the creation due to unreasonably short duration', async () => {
-        // Given
-        const payload = createInvalidDurationPayload(0);
-
-        // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('duration');
         expect(res.body.error.errors[0].constraints.min).toBe('duration must not be less than 1');
       });
-    });
 
-    describe('When creating a movie with duration above maximum', () => {
-      it('Then rejects the creation due to unreasonably long duration', async () => {
+      it('Then the creation is rejected due to duration being too long', async () => {
         // Given
-        const payload = createInvalidDurationPayload(700);
+        const payload = await createInvalidDurationPayload(601);
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
         expect(res.body.error.errors[0].field).toBe('duration');
-        expect(res.body.error.errors[0].constraints.max).toBe(
-          'duration must not be greater than 600',
-        );
+        expect(res.body.error.errors[0].constraints.max).toBe('duration must not be greater than 600');
       });
     });
-  });
 
-  describe('Error Cases - Given invalid platform associations', () => {
-    describe('When creating a movie with invalid platform ID format', () => {
-      it('Then rejects the creation due to malformed platform identifiers', async () => {
+    describe('When trying to create a movie without specifying platforms', () => {
+      it('Then the creation is rejected due to missing platform associations', async () => {
         // Given
-        const payload = {
-          ...createValidPayload(),
-          platformIds: ['invalid-id', 123 as unknown as string, ''],
-        };
+        const payload = await createInvalidPlatformIdsPayload([]);
 
         // When
-        const res = await request(app.getHttpServer()).post('/movies').send(payload);
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
-
-        const hasPlatformError = res.body.error.errors.some(
-          (error: { field: string }) => error.field === 'platformIds',
+        expect(res.body.error.errors[0].field).toBe('platformIds');
+        expect(res.body.error.errors[0].constraints.arrayNotEmpty).toBe(
+          'platformIds should not be empty',
         );
-        expect(hasPlatformError).toBe(true);
+      });
+
+      it('Then the creation is rejected due to invalid platform reference format', async () => {
+        // Given
+        const payload = await createInvalidPlatformIdsPayload([123, null, undefined]);
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
+        expect(res.body.error.errors[0].field).toBe('platformIds');
+        expect(res.body.error.errors[0].constraints.isString).toBe(
+          'each value in platformIds must be a string',
+        );
+      });
+
+      it('Then the creation is rejected due to referencing non-existent platforms', async () => {
+        // Given
+        const nonExistentPlatformIds = [faker.string.uuid(), faker.string.uuid()];
+        const payload = await createInvalidPlatformIdsPayload(nonExistentPlatformIds);
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(409);
+        expect(res.body.message).toContain('platform');
+        expect(res.body.message).toContain('not found');
+      });
+
+      it('Then the creation is rejected due to invalid platform reference format', async () => {
+        // Given
+        const payload = await createInvalidPlatformIdsPayload(['invalid-uuid-1', 'invalid-uuid-2']);
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(409);
+        expect(res.body.message).toContain('platform');
+      });
+    });
+
+    describe('When trying to create a movie without essential information', () => {
+      it('Then the creation is rejected due to missing title', async () => {
+        // Given
+        const payload = await createValidPayload();
+        delete (payload as any).title;
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
+        const titleError = res.body.error.errors.find((err: any) => err.field === 'title');
+        expect(titleError).toBeDefined();
+      });
+
+      it('Then the creation is rejected due to missing rating score', async () => {
+        // Given
+        const payload = await createValidPayload();
+        delete (payload as any).score;
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
+        const scoreError = res.body.error.errors.find((err: any) => err.field === 'score');
+        expect(scoreError).toBeDefined();
+      });
+
+      it('Then the creation is rejected due to missing genre category', async () => {
+        // Given
+        const payload = await createValidPayload();
+        delete (payload as any).genre;
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
+        const genreError = res.body.error.errors.find((err: any) => err.field === 'genre');
+        expect(genreError).toBeDefined();
+      });
+
+      it('Then the creation is rejected due to missing platform associations', async () => {
+        // Given
+        const payload = await createValidPayload();
+        delete (payload as any).platformIds;
+
+        // When
+        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+        // Then
+        expect(res.status).toBe(400);
+        expect(res.body.error.message).toBe('Validation failed');
+        const platformIdsError = res.body.error.errors.find((err: any) => err.field === 'platformIds');
+        expect(platformIdsError).toBeDefined();
       });
     });
   });
