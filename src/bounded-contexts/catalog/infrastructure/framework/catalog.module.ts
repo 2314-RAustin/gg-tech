@@ -14,13 +14,14 @@ import { CqrsModule } from '@nestjs/cqrs';
 
 import { IdsModule } from '@common/infrastructure/ids';
 
+const Controllers = [CreateMovieController, PaginateMovieController, PlatformController];
 const CommandUseCases = [CreateMovieUseCase, CreatePlatformUseCase];
 const QueryUseCases = [PaginateMoviesUseCase];
 const DomainServices = [PlatformService, MovieService];
 
 @Module({
   imports: [CqrsModule, IdsModule],
-  controllers: [CreateMovieController, PaginateMovieController, PlatformController],
+  controllers: Controllers,
   providers: [
     {
       provide: MOVIE_REPOSITORY,
