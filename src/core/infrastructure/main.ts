@@ -22,6 +22,8 @@ async function bootstrap(): Promise<void> {
 
   app.useGlobalFilters(new HttpGlobalFilter(), new DomainExceptionFilter());
 
+  app.setGlobalPrefix('api');
+
   await app.listen(process.env.PORT ?? 3000);
 }
 
