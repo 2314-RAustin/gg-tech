@@ -23,6 +23,13 @@ export class InMemoryMovieRepository implements IMovieRepository {
     return Promise.resolve(movie || null);
   }
 
+  async findByIdWithPlatforms(id: string): Promise<Movie | null> {
+    // In this in-memory implementation, movies already have platforms
+    // In a real database, this would include a JOIN or populate operation
+    const movie = this.movies.find((m) => m.id === id);
+    return Promise.resolve(movie || null);
+  }
+
   async paginate(
     page: number = 1,
     limit: number = 10,
