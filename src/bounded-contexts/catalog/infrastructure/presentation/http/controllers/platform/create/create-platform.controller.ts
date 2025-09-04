@@ -6,7 +6,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 
 @Controller('catalog/platforms')
-export class PlatformController {
+export class CreatePlatformController {
   constructor(private readonly commandBus: CommandBus) {}
 
   @Post()
