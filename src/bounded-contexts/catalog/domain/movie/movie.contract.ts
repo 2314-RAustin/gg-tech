@@ -6,6 +6,7 @@ export interface IMovieRepository {
   persist(movie: Movie): Promise<Movie>;
   findByTitle(title: string): Promise<Movie | null>;
   findById(id: string): Promise<Movie | null>;
+  findByIdWithPlatforms(id: string): Promise<Movie | null>;
   paginate(
     page?: number,
     limit?: number,

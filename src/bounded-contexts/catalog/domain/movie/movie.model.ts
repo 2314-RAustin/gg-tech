@@ -67,6 +67,10 @@ export class Movie {
     return this.schema.platforms;
   }
 
+  get platformIds(): string[] {
+    return this.schema.platforms.map((platform) => platform.id);
+  }
+
   get createdAt(): Date {
     return this.schema.createdAt;
   }
@@ -108,6 +112,10 @@ export class Movie {
       updatedAt: this.schema.updatedAt,
       platforms: this.schema.platforms.map((platform) => platform.toPrimitives()),
     };
+  }
+
+  public usePlatforms(platforms: Platform[]): void {
+    this.schema.platforms = platforms;
   }
 
   private hydrate(schema: IMovieModelSchema): void {
