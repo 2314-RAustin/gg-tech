@@ -1,4 +1,6 @@
 import { faker } from '@faker-js/faker';
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
 
 import { IMoviePayload, PartialMoviePayloadType } from '../types';
 
@@ -224,5 +226,30 @@ export class MovieFactory {
       score: { min: this.MIN_SCORE, max: this.MAX_SCORE },
       duration: { min: this.MIN_DURATION, max: this.MAX_DURATION },
     };
+  }
+
+  /**
+   * Crea una película en la base de datos y retorna su ID
+   */
+  static async createMovieInDatabase(
+    app: INestApplication,
+    moviePayload?: IMoviePayload,
+  ): Promise<string> {
+    // If no payload provided, create one with a default platform
+    let payload = moviePayload;
+    if (!payload) {
+      // Import PlatformFactory to create a platform first
+      const { PlatformFactory } = await import('./platform.factory');
+      const platformId = await PlatformFactory.createPlatformInDatabase(app);
+      payload = this.createValidPayload([platformId]);
+    }
+
+    const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
+
+    if (res.status !== 201) {
+      throw new Error(`Failed to create movie: ${JSON.stringify(res.body)}`);
+    }
+
+    return (res.body as { data: { id: string } }).data.id;
   }
 }
