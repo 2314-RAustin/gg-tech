@@ -24,11 +24,9 @@ export class CreateMovieUseCase implements ICommandHandler<CreateMovieCommand> {
     this.movieService.ensureTitleIsUnique(existingMovie);
 
     let platforms: Platform[] = [];
-    if (command.platformIds && command.platformIds.length > 0) {
-      const uniquePlatformIds = [...new Set(command.platformIds)];
-      const activePlatforms = await this.platformRepository.findActiveByIds(uniquePlatformIds);
-      platforms = this.movieService.validatePlatforms(uniquePlatformIds, activePlatforms);
-    }
+    const uniquePlatformIds = [...new Set(command.platformIds)];
+    const activePlatforms = await this.platformRepository.findActiveByIds(uniquePlatformIds);
+    platforms = this.movieService.validatePlatforms(uniquePlatformIds, activePlatforms);
 
     const movieId = this.idGeneratorService.uuidV6();
 
