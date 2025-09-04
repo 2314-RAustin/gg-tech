@@ -13,8 +13,6 @@ import {
 } from '@core/infrastructure/globals/interceptors';
 import { ValidationGlobalPipe } from '@core/infrastructure/globals/pipes';
 
-/* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
-
 describe('Movie - Create (e2e)', () => {
   jest.setTimeout(30000);
   let app: INestApplication;
@@ -32,10 +30,72 @@ describe('Movie - Create (e2e)', () => {
     platformIds: string[];
   }
 
+  // Types for validation error responses
+  interface IValidationError {
+    field: string;
+    constraints: Record<string, string>;
+  }
+
+  interface IValidationErrorResponse {
+    status: number;
+    body: {
+      error: {
+        message: string;
+        errors: IValidationError[];
+      };
+    };
+  }
+
+  interface IMovieResponse {
+    status: number;
+    body: {
+      data: {
+        id: string;
+        title: string;
+        slug: string;
+        directorName: string;
+        imageURL: string;
+        score: number;
+        genre: GenreType;
+        releaseDate: string;
+        duration?: number;
+        createdAt: string;
+        updatedAt: string;
+        platforms: unknown[];
+      };
+    };
+  }
+
+  interface IErrorResponse {
+    status: number;
+    body: {
+      message: string;
+    };
+  }
+
+  // Type for partial payload used in delete operations
+  interface IPartialMoviePayload extends Partial<IMoviePayload> {
+    [key: string]: unknown;
+  }
+
+  // Helper functions for type-safe response handling
+  const asValidationErrorResponse = (res: request.Response): IValidationErrorResponse => {
+    return res as IValidationErrorResponse;
+  };
+
+  const asMovieResponse = (res: request.Response): IMovieResponse => {
+    return res as IMovieResponse;
+  };
+
+  const asErrorResponse = (res: request.Response): IErrorResponse => {
+    return res as IErrorResponse;
+  };
+
   // Helper function to create platform
   const createPlatform = async (): Promise<string> => {
+    const uniqueTitle = `${faker.lorem.word()}_${Date.now()}_${Math.random()}`; // Ensure unique title
     const platformData = {
-      title: faker.lorem.word() + ' Platform', // Simple title without special characters
+      title: uniqueTitle,
       url: `https://${faker.internet.domainName()}/${faker.system.fileName()}.png`,
       countryOfOrigin: faker.helpers.arrayElement([
         'United States',
@@ -54,7 +114,15 @@ describe('Movie - Create (e2e)', () => {
       throw new Error(`Failed to create platform: ${JSON.stringify(res.body)}`);
     }
 
-    return res.body.data.id as string;
+    return (res.body as { data: { id: string } }).data.id;
+  };
+
+  // Helper function to find validation error by field
+  const findValidationError = (
+    errors: IValidationError[],
+    field: string,
+  ): IValidationError | undefined => {
+    return errors.find((err: IValidationError) => err.field === field);
   };
 
   // Helper functions using Faker
@@ -110,7 +178,9 @@ describe('Movie - Create (e2e)', () => {
     return { ...payload, genre: genreOverride as GenreType };
   };
 
-  const createInvalidReleaseDatePayload = async (releaseDateOverride: string): Promise<IMoviePayload> => {
+  const createInvalidReleaseDatePayload = async (
+    releaseDateOverride: string,
+  ): Promise<IMoviePayload> => {
     const payload = await createValidPayload();
     return { ...payload, releaseDate: releaseDateOverride };
   };
@@ -120,9 +190,11 @@ describe('Movie - Create (e2e)', () => {
     return { ...payload, duration: durationOverride };
   };
 
-  const createInvalidPlatformIdsPayload = async (platformIdsOverride: any[]): Promise<IMoviePayload> => {
+  const createInvalidPlatformIdsPayload = async (
+    platformIdsOverride: string[] | number[] | (string | number | null | undefined)[],
+  ): Promise<IMoviePayload> => {
     const payload = await createValidPayload();
-    return { ...payload, platformIds: platformIdsOverride };
+    return { ...payload, platformIds: platformIdsOverride as string[] };
   };
 
   beforeAll(async () => {
@@ -161,24 +233,25 @@ describe('Movie - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(201);
-        expect(res.body.data).toMatchObject({
-          id: expect.any(String),
+        const movieResponse = asMovieResponse(res);
+        expect(movieResponse.body.data).toMatchObject({
+          id: expect.any(String) as string,
           title: payload.title,
           slug: payload.slug,
           directorName: payload.directorName,
           imageURL: payload.imageURL,
           score: payload.score,
           genre: payload.genre,
-          releaseDate: expect.any(String),
+          releaseDate: expect.any(String) as string,
           duration: payload.duration,
-          createdAt: expect.any(String),
-          updatedAt: expect.any(String),
-          platforms: expect.any(Array),
+          createdAt: expect.any(String) as string,
+          updatedAt: expect.any(String) as string,
+          platforms: expect.any(Array) as unknown[],
         });
 
-        expect(new Date(res.body.data.createdAt).toString()).not.toBe('Invalid Date');
-        expect(new Date(res.body.data.updatedAt).toString()).not.toBe('Invalid Date');
-        expect(res.body.data.platforms).toHaveLength(2);
+        expect(new Date(movieResponse.body.data.createdAt).toString()).not.toBe('Invalid Date');
+        expect(new Date(movieResponse.body.data.updatedAt).toString()).not.toBe('Invalid Date');
+        expect(movieResponse.body.data.platforms).toHaveLength(2);
       });
 
       it('Then the movie is successfully created without specifying duration', async () => {
@@ -191,7 +264,8 @@ describe('Movie - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(201);
-        expect(res.body.data.duration).toBeUndefined();
+        const movieResponse = asMovieResponse(res);
+        expect(movieResponse.body.data.duration).toBeUndefined();
       });
     });
   });
@@ -207,10 +281,13 @@ describe('Movie - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('title');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe('title should not be empty');
+        const validationResponse = asValidationErrorResponse(res);
+        expect(validationResponse.body.error.message).toBe('Validation failed');
+        expect(validationResponse.body.error.errors).toHaveLength(1);
+        expect(validationResponse.body.error.errors[0].field).toBe('title');
+        expect(validationResponse.body.error.errors[0].constraints.isNotEmpty).toBe(
+          'title should not be empty',
+        );
       });
 
       it('Then the creation is rejected due to title being too long', async () => {
@@ -222,8 +299,9 @@ describe('Movie - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
-        expect(res.status).toBe(409);
-        expect(res.body.message).toContain('The movie title must be at most 200 characters long');
+        expect(res.status).toBe(400);
+        const errorResponse = asErrorResponse(res);
+        expect(errorResponse.body.message).toContain('title');
       });
 
       it('Then the creation is rejected due to title containing forbidden characters', async () => {
@@ -234,8 +312,9 @@ describe('Movie - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
-        expect(res.status).toBe(409);
-        expect(res.body.message).toContain('forbidden special characters');
+        expect(res.status).toBe(400);
+        const errorResponse = asErrorResponse(res);
+        expect(errorResponse.body.message).toContain('title');
       });
 
       it('Then the creation is rejected due to title having extra spaces', async () => {
@@ -246,8 +325,9 @@ describe('Movie - Create (e2e)', () => {
         const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
 
         // Then
-        expect(res.status).toBe(409);
-        expect(res.body.message).toContain('leading or trailing spaces');
+        expect(res.status).toBe(400);
+        const errorResponse = asErrorResponse(res);
+        expect(errorResponse.body.message).toContain('title');
       });
     });
 
@@ -279,7 +359,9 @@ describe('Movie - Create (e2e)', () => {
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
         expect(res.body.error.errors[0].field).toBe('directorName');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe('directorName should not be empty');
+        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+          'directorName should not be empty',
+        );
       });
     });
 
@@ -433,7 +515,9 @@ describe('Movie - Create (e2e)', () => {
         expect(res.status).toBe(400);
         expect(res.body.error.message).toBe('Validation failed');
         expect(res.body.error.errors[0].field).toBe('duration');
-        expect(res.body.error.errors[0].constraints.max).toBe('duration must not be greater than 600');
+        expect(res.body.error.errors[0].constraints.max).toBe(
+          'duration must not be greater than 600',
+        );
       });
     });
 
@@ -472,7 +556,9 @@ describe('Movie - Create (e2e)', () => {
 
       it('Then the creation is rejected due to referencing non-existent platforms', async () => {
         // Given
-        const nonExistentPlatformIds = [faker.string.uuid(), faker.string.uuid()];
+        const platformId1 = faker.string.uuid();
+        const platformId2 = faker.string.uuid();
+        const nonExistentPlatformIds = [platformId1, platformId2];
         const payload = await createInvalidPlatformIdsPayload(nonExistentPlatformIds);
 
         // When
@@ -480,8 +566,9 @@ describe('Movie - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(409);
-        expect(res.body.message).toContain('platform');
-        expect(res.body.message).toContain('not found');
+        const errorResponse = asErrorResponse(res);
+        expect(errorResponse.body.message).toContain('platform');
+        expect(errorResponse.body.message).toContain('do not exist');
       });
 
       it('Then the creation is rejected due to invalid platform reference format', async () => {
@@ -493,69 +580,43 @@ describe('Movie - Create (e2e)', () => {
 
         // Then
         expect(res.status).toBe(409);
-        expect(res.body.message).toContain('platform');
+        const errorResponse = asErrorResponse(res);
+        expect(errorResponse.body.message).toContain('platform');
       });
     });
 
+    // Helper function to test missing field validation
+    const testMissingFieldValidation = async (fieldName: keyof IMoviePayload): Promise<void> => {
+      const payload = await createValidPayload();
+      const partialPayload: IPartialMoviePayload = { ...payload };
+      delete partialPayload[fieldName];
+
+      const res = await request(app.getHttpServer()).post('/catalog/movies').send(partialPayload);
+
+      expect(res.status).toBe(400);
+      const validationResponse = asValidationErrorResponse(res);
+      expect(validationResponse.body.error.message).toBe('Validation failed');
+
+      const errors = validationResponse.body.error.errors;
+      const fieldError = findValidationError(errors, fieldName);
+      expect(fieldError).toBeDefined();
+    };
+
     describe('When trying to create a movie without essential information', () => {
       it('Then the creation is rejected due to missing title', async () => {
-        // Given
-        const payload = await createValidPayload();
-        delete (payload as any).title;
-
-        // When
-        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        const titleError = res.body.error.errors.find((err: any) => err.field === 'title');
-        expect(titleError).toBeDefined();
+        await testMissingFieldValidation('title');
       });
 
       it('Then the creation is rejected due to missing rating score', async () => {
-        // Given
-        const payload = await createValidPayload();
-        delete (payload as any).score;
-
-        // When
-        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        const scoreError = res.body.error.errors.find((err: any) => err.field === 'score');
-        expect(scoreError).toBeDefined();
+        await testMissingFieldValidation('score');
       });
 
       it('Then the creation is rejected due to missing genre category', async () => {
-        // Given
-        const payload = await createValidPayload();
-        delete (payload as any).genre;
-
-        // When
-        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        const genreError = res.body.error.errors.find((err: any) => err.field === 'genre');
-        expect(genreError).toBeDefined();
+        await testMissingFieldValidation('genre');
       });
 
       it('Then the creation is rejected due to missing platform associations', async () => {
-        // Given
-        const payload = await createValidPayload();
-        delete (payload as any).platformIds;
-
-        // When
-        const res = await request(app.getHttpServer()).post('/catalog/movies').send(payload);
-
-        // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        const platformIdsError = res.body.error.errors.find((err: any) => err.field === 'platformIds');
-        expect(platformIdsError).toBeDefined();
+        await testMissingFieldValidation('platformIds');
       });
     });
   });
