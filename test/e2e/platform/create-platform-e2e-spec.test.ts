@@ -1,123 +1,45 @@
-import { faker } from '@faker-js/faker';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 
-/* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
-import { AppModule } from '@core/infrastructure/app.module';
-import { HttpGlobalFilter } from '@core/infrastructure/globals/filters';
-import { DomainExceptionFilter } from '@core/infrastructure/globals/filters/domain-exception.filter';
-import {
-  TimeoutGlobalInterceptor,
-  TransformGlobalInterceptor,
-} from '@core/infrastructure/globals/interceptors';
-import { ValidationGlobalPipe } from '@core/infrastructure/globals/pipes';
+import { TestApplicationFactory, PlatformFactory, ResponseHelpers } from '../../support';
 
 describe('Platform - Create (e2e)', () => {
   jest.setTimeout(30000);
   let app: INestApplication;
 
-  // Type for platform payload
-  interface IPlatformPayload {
-    title: string;
-    url: string;
-    countryOfOrigin: string;
-    description: string;
-    launchDate?: string;
-  }
-
-  // Helper functions using Faker
-  const createValidPayload = (): IPlatformPayload => ({
-    title: faker.company.name().substring(0, 50), // Ensure title is within limits
-    url: `https://${faker.internet.domainName()}/${faker.system.fileName()}.png`,
-    countryOfOrigin: faker.helpers.arrayElement([
-      'United States',
-      'United Kingdom',
-      'Canada',
-      'Germany',
-      'France',
-      'Spain',
-    ]),
-    description: faker.lorem.paragraph({ min: 2, max: 4 }),
-  });
-
-  const createInvalidTitlePayload = (titleOverride: string): IPlatformPayload => ({
-    ...createValidPayload(),
-    title: titleOverride,
-  });
-
-  const createInvalidUrlPayload = (urlOverride: string): IPlatformPayload => ({
-    ...createValidPayload(),
-    url: urlOverride,
-  });
-
-  const createInvalidCountryPayload = (countryOverride: string): IPlatformPayload => ({
-    ...createValidPayload(),
-    countryOfOrigin: countryOverride,
-  });
-
-  const createInvalidDescriptionPayload = (descriptionOverride: string): IPlatformPayload => ({
-    ...createValidPayload(),
-    description: descriptionOverride,
-  });
-
-  const createInvalidDatePayload = (dateOverride: string): IPlatformPayload => ({
-    ...createValidPayload(),
-    launchDate: dateOverride,
-  });
-
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-
-    app.useGlobalInterceptors(new TimeoutGlobalInterceptor(), new TransformGlobalInterceptor());
-
-    app.useGlobalPipes(
-      new ValidationGlobalPipe(),
-      new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }),
-    );
-
-    app.useGlobalFilters(new HttpGlobalFilter(), new DomainExceptionFilter());
-
-    await app.init();
+    app = await TestApplicationFactory.createApplication();
   });
 
   afterAll(async () => {
-    if (app) {
-      await app.close();
-    }
+    await TestApplicationFactory.closeSharedApplication();
   });
 
   describe('Given a valid payload', () => {
     describe('When POST /catalog/platforms', () => {
       it('Then returns 201 with the created platform', async () => {
         // Given
-        const payload = createValidPayload();
+        const payload = PlatformFactory.createValidPayload();
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
-        expect(res.status).toBe(201);
 
         // Then
-        expect(res.body).toMatchObject({
-          data: {
-            id: expect.any(String),
-            title: payload.title,
-            iconURL: payload.url,
-            createdAt: expect.any(String),
-            updatedAt: expect.any(String),
-          },
-          statusCode: 201,
-          timestamp: expect.any(String),
-          path: '/catalog/platforms',
-          errors: {},
+        const platformResponse = ResponseHelpers.expectSuccessResponse(res, 201);
+        expect(platformResponse.body.data).toMatchObject({
+          id: expect.any(String) as string,
+          title: payload.title,
+          iconURL: payload.url,
+          createdAt: expect.any(String) as string,
+          updatedAt: expect.any(String) as string,
         });
 
-        expect(new Date(res.body.data.createdAt).toString()).not.toBe('Invalid Date');
-        expect(new Date(res.body.data.updatedAt).toString()).not.toBe('Invalid Date');
+        ResponseHelpers.expectValidISODate(
+          (platformResponse.body as { data: { createdAt: string } }).data.createdAt,
+        );
+        ResponseHelpers.expectValidISODate(
+          (platformResponse.body as { data: { updatedAt: string } }).data.updatedAt,
+        );
       });
     });
   });
@@ -126,17 +48,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty title', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidTitlePayload('');
+        const payload = PlatformFactory.createInvalidTitlePayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('title');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'title');
+        expect(validationResponse.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Platform title cannot be empty',
         );
       });
@@ -145,17 +64,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with title too short', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidTitlePayload('A');
+        const payload = PlatformFactory.createInvalidTitlePayload('A');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('title');
-        expect(res.body.error.errors[0].constraints.isLength).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'title');
+        expect(validationResponse.body.error.errors[0].constraints.isLength).toBe(
           'Platform title must be between 2 and 100 characters',
         );
       });
@@ -164,17 +80,16 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with title too long', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidTitlePayload(faker.lorem.words(30).substring(0, 101)); // Ensure exactly 101 chars
+        const limits = PlatformFactory.getValidationLimits();
+        const longTitle = 'a'.repeat(limits.MAX_TITLE_LENGTH + 1);
+        const payload = PlatformFactory.createInvalidTitlePayload(longTitle);
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('title');
-        expect(res.body.error.errors[0].constraints.isLength).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'title');
+        expect(validationResponse.body.error.errors[0].constraints.isLength).toBe(
           'Platform title must be between 2 and 100 characters',
         );
       });
@@ -185,17 +100,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty URL', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidUrlPayload('');
+        const payload = PlatformFactory.createInvalidUrlPayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('url');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'url');
+        expect(validationResponse.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Platform URL cannot be empty',
         );
       });
@@ -204,17 +116,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with non-HTTPS URL', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidUrlPayload(`http://${faker.internet.domainName()}/icon.png`);
+        const payload = PlatformFactory.createInvalidUrlPayload('http://example.com/icon.png');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('url');
-        expect(res.body.error.errors[0].constraints.matches).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'url');
+        expect(validationResponse.body.error.errors[0].constraints.matches).toBe(
           'Platform URL must start with https://',
         );
       });
@@ -223,17 +132,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with invalid URL format', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidUrlPayload(faker.lorem.word());
+        const payload = PlatformFactory.createInvalidUrlPayload('invalid-url');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('url');
-        expect(res.body.error.errors[0].constraints.matches).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'url');
+        expect(validationResponse.body.error.errors[0].constraints.matches).toBe(
           'Platform URL must start with https://',
         );
       });
@@ -244,34 +150,36 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with unsupported country', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidCountryPayload(faker.location.country());
+        const payload = PlatformFactory.createInvalidCountryPayload('InvalidCountry');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('countryOfOrigin');
-        expect(res.body.error.errors[0].constraints.isIn).toContain('Country must be one of:');
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(
+          res,
+          'countryOfOrigin',
+        );
+        expect(validationResponse.body.error.errors[0].constraints.isIn).toContain(
+          'Country must be one of:',
+        );
       });
     });
 
     describe('When POST /catalog/platforms with empty country when provided', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidCountryPayload('');
+        const payload = PlatformFactory.createInvalidCountryPayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('countryOfOrigin');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(
+          res,
+          'countryOfOrigin',
+        );
+        expect(validationResponse.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Country cannot be empty if provided',
         );
       });
@@ -282,17 +190,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with invalid date format', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidDatePayload(faker.lorem.word());
+        const payload = PlatformFactory.createInvalidDatePayload('invalid-date');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('launchDate');
-        expect(res.body.error.errors[0].constraints.isDateString).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'launchDate');
+        expect(validationResponse.body.error.errors[0].constraints.isDateString).toBe(
           'Launch date must be a valid date in ISO format (YYYY-MM-DD)',
         );
       });
@@ -301,18 +206,18 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with date too far in future', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const futureDate = faker.date.future({ years: 2, refDate: new Date() });
-        const payload = createInvalidDatePayload(futureDate.toISOString().split('T')[0]);
+        const futureDate = new Date();
+        futureDate.setFullYear(futureDate.getFullYear() + 2);
+        const payload = PlatformFactory.createInvalidDatePayload(
+          futureDate.toISOString().split('T')[0],
+        );
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('launchDate');
-        expect(res.body.error.errors[0].constraints.isValidDateRange).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'launchDate');
+        expect(validationResponse.body.error.errors[0].constraints.isValidDateRange).toBe(
           'Launch date cannot be more than 1 year in the future',
         );
       });
@@ -321,18 +226,14 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with date before 1990', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const pastDate = faker.date.past({ years: 50, refDate: new Date('1989-12-31') });
-        const payload = createInvalidDatePayload(pastDate.toISOString().split('T')[0]);
+        const payload = PlatformFactory.createInvalidDatePayload('1989-12-31');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('launchDate');
-        expect(res.body.error.errors[0].constraints.isValidDateRange).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(res, 'launchDate');
+        expect(validationResponse.body.error.errors[0].constraints.isValidDateRange).toBe(
           'Launch date cannot be before 1990',
         );
       });
@@ -343,17 +244,17 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with description too short', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidDescriptionPayload(faker.lorem.word().substring(0, 5));
+        const payload = PlatformFactory.createInvalidDescriptionPayload('short');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('description');
-        expect(res.body.error.errors[0].constraints.isValidDescription).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(
+          res,
+          'description',
+        );
+        expect(validationResponse.body.error.errors[0].constraints.isValidDescription).toBe(
           'Platform description must contain at least 10 meaningful characters',
         );
       });
@@ -362,18 +263,19 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with description too long', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const longDescription = faker.lorem.paragraphs(10).substring(0, 501);
-        const payload = createInvalidDescriptionPayload(longDescription);
+        const limits = PlatformFactory.getValidationLimits();
+        const longDescription = 'a'.repeat(limits.MAX_DESCRIPTION_LENGTH + 1);
+        const payload = PlatformFactory.createInvalidDescriptionPayload(longDescription);
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('description');
-        expect(res.body.error.errors[0].constraints.isLength).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(
+          res,
+          'description',
+        );
+        expect(validationResponse.body.error.errors[0].constraints.isLength).toBe(
           'Platform description must be between 10 and 500 characters',
         );
       });
@@ -382,17 +284,17 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with empty description when provided', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidDescriptionPayload('');
+        const payload = PlatformFactory.createInvalidDescriptionPayload('');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('description');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(
+          res,
+          'description',
+        );
+        expect(validationResponse.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Description cannot be empty if provided',
         );
       });
@@ -401,17 +303,17 @@ describe('Platform - Create (e2e)', () => {
     describe('When POST /catalog/platforms with description containing only whitespace', () => {
       it('Then returns 400 with validation error', async () => {
         // Given
-        const payload = createInvalidDescriptionPayload('   ');
+        const payload = PlatformFactory.createInvalidDescriptionPayload('   ');
 
         // When
         const res = await request(app.getHttpServer()).post('/catalog/platforms').send(payload);
 
         // Then
-        expect(res.status).toBe(400);
-        expect(res.body.error.message).toBe('Validation failed');
-        expect(res.body.error.errors).toHaveLength(1);
-        expect(res.body.error.errors[0].field).toBe('description');
-        expect(res.body.error.errors[0].constraints.isNotEmpty).toBe(
+        const validationResponse = ResponseHelpers.expectValidationErrorResponse(
+          res,
+          'description',
+        );
+        expect(validationResponse.body.error.errors[0].constraints.isNotEmpty).toBe(
           'Description cannot be empty if provided',
         );
       });
