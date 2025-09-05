@@ -31,19 +31,36 @@ export interface ISuccessResponse<T = unknown> {
   };
 }
 
+import { IPlatformPrimitivesSchema } from '@catalog/domain/platform/schemas/platform-primitives.schema';
+
 export interface IMovieResponse {
   id: string;
   title: string;
   slug: string;
   directorName: string;
-  genre: string;
-  score: number;
-  duration?: number;
   imageURL: string;
-  releaseDate: string;
-  createdAt: string;
-  updatedAt: string;
-  platforms?: unknown[];
+  score: number;
+  genre: string;
+  releaseDate: Date;
+  duration?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  platforms?: IPlatformPrimitivesSchema[];
+}
+
+export interface IUpdateMovieResponse {
+  id: string;
+  title: string;
+  slug: string;
+  directorName: string;
+  imageURL: string;
+  score: number;
+  genre: string;
+  releaseDate: Date;
+  duration?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  platforms: IPlatformPrimitivesSchema[];
 }
 
 export interface IPlatformResponse {
@@ -52,7 +69,8 @@ export interface IPlatformResponse {
   iconURL: string;
   countryOfOrigin: string;
   description: string;
-  launchDate?: string;
-  createdAt: string;
-  updatedAt: string;
+  launchDate?: Date;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

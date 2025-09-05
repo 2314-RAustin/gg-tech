@@ -12,6 +12,18 @@ export interface IMoviePayload {
 
 export type PartialMoviePayloadType = Partial<IMoviePayload>;
 
+export interface IUpdateMoviePayload {
+  title?: string;
+  slug?: string;
+  directorName?: string;
+  genre?: string;
+  score?: number;
+  duration?: number;
+  imageURL?: string;
+  releaseDate?: string;
+  platformIds?: string[];
+}
+
 export interface IPlatformPayload {
   title: string;
   url: string;
