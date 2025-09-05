@@ -7,7 +7,7 @@ import {
 } from '@catalog/domain/movie/schemas/movie.schema';
 import { DirectorName } from '@catalog/domain/movie/vos/director-name.vo';
 import { Duration } from '@catalog/domain/movie/vos/duration.vo';
-import { Genre } from '@catalog/domain/movie/vos/genre.vo';
+import { Genre, GenreType } from '@catalog/domain/movie/vos/genre.vo';
 import { ImageURL } from '@catalog/domain/movie/vos/image-url.vo';
 import { ReleaseDate } from '@catalog/domain/movie/vos/release-date.vo';
 import { Score } from '@catalog/domain/movie/vos/score.vo';
@@ -116,6 +116,62 @@ export class Movie {
 
   public usePlatforms(platforms: Platform[]): void {
     this.schema.platforms = platforms;
+  }
+
+  public update(updateData: {
+    title?: string;
+    slug?: string;
+    directorName?: string;
+    imageURL?: string;
+    score?: number;
+    genre?: GenreType;
+    releaseDate?: Date;
+    duration?: number;
+  }): void {
+    if (updateData.title) {
+      this.schema.title = new Title(updateData.title);
+    }
+
+    if (updateData.slug) {
+      this.schema.slug = new Slug(updateData.slug);
+    }
+
+    if (updateData.directorName) {
+      this.schema.directorName = new DirectorName(updateData.directorName);
+    }
+
+    if (updateData.imageURL) {
+      this.schema.imageURL = new ImageURL(updateData.imageURL);
+    }
+
+    if (updateData.score !== undefined) {
+      this.schema.score = new Score(updateData.score);
+    }
+
+    if (updateData.genre) {
+      this.schema.genre = new Genre(updateData.genre);
+    }
+
+    if (updateData.releaseDate) {
+      this.schema.releaseDate = new ReleaseDate(updateData.releaseDate);
+    }
+
+    if (updateData.duration !== undefined) {
+      this.schema.duration = updateData.duration ? new Duration(updateData.duration) : undefined;
+    }
+
+    this.schema.updatedAt = new Date();
+  }
+
+  public updatePlatforms(platforms: Platform[]): void {
+    if (platforms.length === 0) {
+      throw new MovieRequiresPlatformsException(
+        'A movie must be associated with at least one platform',
+      );
+    }
+
+    this.schema.platforms = platforms;
+    this.schema.updatedAt = new Date();
   }
 
   private hydrate(schema: IMovieModelSchema): void {

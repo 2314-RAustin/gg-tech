@@ -4,7 +4,9 @@ import { Movie } from '@catalog/domain/movie/movie.model';
 
 export interface IMovieRepository {
   persist(movie: Movie): Promise<Movie>;
+  update(movie: Movie): Promise<Movie>;
   findByTitle(title: string): Promise<Movie | null>;
+  findByTitleExcludingId(title: string, movieId: string): Promise<Movie | null>;
   findById(id: string): Promise<Movie | null>;
   findByIdWithPlatforms(id: string): Promise<Movie | null>;
   paginate(
