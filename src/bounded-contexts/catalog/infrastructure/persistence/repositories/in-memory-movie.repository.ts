@@ -13,8 +13,23 @@ export class InMemoryMovieRepository implements IMovieRepository {
     return Promise.resolve(movie);
   }
 
+  async update(movie: Movie): Promise<Movie> {
+    const index = this.movies.findIndex((m) => m.id === movie.id);
+    if (index !== -1) {
+      this.movies[index] = movie;
+    }
+    return Promise.resolve(movie);
+  }
+
   async findByTitle(title: string): Promise<Movie | null> {
     const movie = this.movies.find((m) => m.title.value.toLowerCase() === title.toLowerCase());
+    return Promise.resolve(movie || null);
+  }
+
+  async findByTitleExcludingId(title: string, movieId: string): Promise<Movie | null> {
+    const movie = this.movies.find(
+      (m) => m.title.value.toLowerCase() === title.toLowerCase() && m.id !== movieId,
+    );
     return Promise.resolve(movie || null);
   }
 
